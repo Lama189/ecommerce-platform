@@ -131,6 +131,8 @@ func TestGatewayRouter_RBACAndRoutes(t *testing.T) {
 		wantStatus int
 	}{
 		{"healthz", http.MethodGet, "/healthz", "", "", http.StatusOK},
+		{"openapi yaml", http.MethodGet, "/openapi.yaml", "", "", http.StatusOK},
+		{"swagger ui", http.MethodGet, "/swagger-ui.html", "", "", http.StatusOK},
 		{"products list public", http.MethodGet, "/api/v1/products", "", "", http.StatusOK},
 		{"product create unauthorized", http.MethodPost, "/api/v1/products", "", `{"sku":"1"}`, http.StatusUnauthorized},
 		{"product create forbidden for USER", http.MethodPost, "/api/v1/products", "user-token", `{"sku":"1"}`, http.StatusForbidden},

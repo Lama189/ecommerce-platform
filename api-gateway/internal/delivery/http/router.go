@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"time"
 
+	"github.com/Lama189/ecommerce-platform/api-gateway/docs"
 	"github.com/Lama189/ecommerce-platform/api-gateway/internal/infrastructure/jwt"
 	"github.com/Lama189/ecommerce-platform/api-gateway/internal/infrastructure/ratelimit"
 	"github.com/go-chi/chi/v5"
@@ -45,6 +46,16 @@ func NewRouter(
 		SendJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 	r.Handle("/metrics", promhttp.Handler())
+	r.Get("/openapi.yaml", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/yaml")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(docs.OpenAPISpec)
+	})
+	r.Get("/swagger-ui.html", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(swaggerUIHTML))
+	})
 
 	if userServiceURL != "" {
 		if target, err := url.Parse(userServiceURL); err == nil {
@@ -115,3 +126,19 @@ func requestLoggingMiddleware(log *slog.Logger) func(http.Handler) http.Handler 
 		})
 	}
 }
+
+const swaggerUIHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ecommerce-platform API</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+</head>
+<body>
+<div id="swagger-ui"></div>
+<script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+<script>
+  SwaggerUIBundle({ url: "/openapi.yaml", dom_id: "#swagger-ui" });
+</script>
+</body>
+</html>`
