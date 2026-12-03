@@ -3,5 +3,6 @@ go 1.26.5
 use (
 	./gen/go
 	./pkg
+	./product-service
 	./user-service
 )
