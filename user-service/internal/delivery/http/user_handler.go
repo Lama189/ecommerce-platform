@@ -9,17 +9,14 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-// UserHandler handles administrative user endpoints.
 type UserHandler struct {
 	users user.Service
 }
 
-// NewUserHandler creates a new UserHandler.
 func NewUserHandler(users user.Service) *UserHandler {
 	return &UserHandler{users: users}
 }
 
-// GetUsers returns a paginated list of users.
 func (h *UserHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
 	size, _ := strconv.Atoi(r.URL.Query().Get("size"))
@@ -33,7 +30,6 @@ func (h *UserHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 	SendJSON(w, http.StatusOK, resp)
 }
 
-// GetUserByID returns a single user by ID.
 func (h *UserHandler) GetUserByID(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil || id <= 0 {
@@ -50,7 +46,6 @@ func (h *UserHandler) GetUserByID(w http.ResponseWriter, r *http.Request) {
 	SendJSON(w, http.StatusOK, resp)
 }
 
-// UpdateUser applies partial updates to a user.
 func (h *UserHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil || id <= 0 {
@@ -73,7 +68,6 @@ func (h *UserHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
 	SendJSON(w, http.StatusOK, resp)
 }
 
-// ChangeUserRole updates a user's role.
 func (h *UserHandler) ChangeUserRole(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil || id <= 0 {

@@ -8,7 +8,6 @@ import (
 	"github.com/ilyakaznacheev/cleanenv"
 )
 
-// Config holds all configuration for user-service.
 type Config struct {
 	Env      string `env:"ENV" env-default:"local"`
 	HTTP     HTTPConfig
@@ -18,37 +17,31 @@ type Config struct {
 	JWT      JWTConfig
 }
 
-// HTTPConfig configures the HTTP server.
 type HTTPConfig struct {
 	Port string `env:"HTTP_PORT" env-default:":8081"`
 }
 
-// LogConfig configures structured logging.
 type LogConfig struct {
 	Level  string `env:"LOG_LEVEL" env-default:"info"`
 	Format string `env:"LOG_FORMAT" env-default:"json"`
 }
 
-// TracingConfig configures OpenTelemetry tracing.
 type TracingConfig struct {
 	Enabled    bool    `env:"OTEL_ENABLED" env-default:"false"`
 	Endpoint   string  `env:"OTEL_EXPORTER_OTLP_ENDPOINT" env-default:"tempo:4317"`
 	SampleRate float64 `env:"OTEL_SAMPLE_RATE" env-default:"1.0"`
 }
 
-// PostgresConfig configures the PostgreSQL connection string.
 type PostgresConfig struct {
 	URL string `env:"DATABASE_URL" env-required:"true"`
 }
 
-// JWTConfig configures RSA keys and token lifetimes.
 type JWTConfig struct {
 	PrivateKeyPath string        `env:"JWT_PRIVATE_KEY_PATH" env-required:"true"`
 	PublicKeyPath  string        `env:"JWT_PUBLIC_KEY_PATH" env-default:""`
 	AccessTTL      time.Duration `env:"JWT_ACCESS_TTL" env-default:"15m"`
 }
 
-// Load reads configuration from .env if present, otherwise from environment variables.
 func Load() (*Config, error) {
 	var cfg Config
 
@@ -66,7 +59,6 @@ func Load() (*Config, error) {
 	return &cfg, nil
 }
 
-// MustLoad loads configuration and panics on error.
 func MustLoad() *Config {
 	cfg, err := Load()
 	if err != nil {

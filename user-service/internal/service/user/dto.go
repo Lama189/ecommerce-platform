@@ -6,7 +6,6 @@ import (
 	"github.com/Lama189/ecommerce-platform/user-service/internal/domain"
 )
 
-// RegisterRequest holds input data for registering a new user.
 type RegisterRequest struct {
 	Fullname string `json:"fullname"`
 	Email    string `json:"email"`
@@ -14,7 +13,6 @@ type RegisterRequest struct {
 	Password string `json:"password"`
 }
 
-// UpdateUserRequest holds partial update fields for an existing user.
 type UpdateUserRequest struct {
 	Fullname *string `json:"fullname,omitempty"`
 	Email    *string `json:"email,omitempty"`
@@ -24,12 +22,10 @@ type UpdateUserRequest struct {
 	Active   *bool   `json:"active,omitempty"`
 }
 
-// ChangeRoleRequest holds input for changing a user's role.
 type ChangeRoleRequest struct {
 	Role string `json:"role"`
 }
 
-// UserResponse represents a sanitized user DTO returned by the API.
 type UserResponse struct {
 	ID        int64     `json:"id"`
 	Fullname  string    `json:"fullname"`
@@ -41,7 +37,6 @@ type UserResponse struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
-// UserPageResponse represents a paginated list of users.
 type UserPageResponse struct {
 	Content       []*UserResponse `json:"content"`
 	Page          int             `json:"page"`

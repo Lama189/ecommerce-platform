@@ -11,12 +11,10 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
-// DBPinger checks database connectivity for readiness probes.
 type DBPinger interface {
 	Ping(ctx context.Context) error
 }
 
-// NewRouter configures the chi HTTP router for user-service.
 func NewRouter(
 	authHandler *AuthHandler,
 	userHandler *UserHandler,

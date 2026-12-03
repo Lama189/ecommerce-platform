@@ -10,14 +10,12 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// DB abstracts pgxpool.Pool and pgx.Tx for repository queries.
 type DB interface {
 	Exec(ctx context.Context, sql string, arguments ...any) (pgconn.CommandTag, error)
 	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 }
 
-// Config configures the PostgreSQL connection pool.
 type Config struct {
 	DSN             string
 	MaxConns        int32
@@ -25,7 +23,6 @@ type Config struct {
 	MaxConnLifetime time.Duration
 }
 
-// NewPool creates and verifies a PostgreSQL connection pool.
 func NewPool(ctx context.Context, cfg Config) (*pgxpool.Pool, error) {
 	poolCfg, err := pgxpool.ParseConfig(cfg.DSN)
 	if err != nil {

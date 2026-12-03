@@ -11,7 +11,6 @@ import (
 	"github.com/pressly/goose/v3"
 )
 
-// RunMigrations applies embedded SQL migrations using goose.
 func RunMigrations(ctx context.Context, pool *pgxpool.Pool) error {
 	db := stdlib.OpenDBFromPool(pool)
 	defer db.Close()

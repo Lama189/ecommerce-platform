@@ -11,6 +11,19 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+
+INSERT INTO users (fullname, email, username, password, role, active, created_at, updated_at)
+VALUES (
+    'Platform Admin',
+    'admin@ecommerce.com',
+    'admin',
+    '$2a$10$tcn18t9LoiCcCmKOzb38keR8BbpMwdodrjZ/W3lsgp8wD/OwwFUn2',
+    'SUPER_ADMIN',
+    TRUE,
+    NOW(),
+    NOW()
+)
+ON CONFLICT (username) DO NOTHING;
 -- +goose StatementEnd
 
 -- +goose Down

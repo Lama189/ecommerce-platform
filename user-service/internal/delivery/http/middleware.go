@@ -15,7 +15,6 @@ type claimsCtxKey string
 
 const userClaimsKey claimsCtxKey = "user_claims"
 
-// TokenValidator validates Bearer JWT strings.
 type TokenValidator interface {
 	ValidateToken(tokenStr string) (*jwt.Claims, error)
 }
@@ -29,7 +28,6 @@ func requestIDContextMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-// AuthMiddleware validates the Bearer token and attaches claims to the request context.
 func AuthMiddleware(validator TokenValidator) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -58,7 +56,6 @@ func AuthMiddleware(validator TokenValidator) func(http.Handler) http.Handler {
 	}
 }
 
-// RequireRoles ensures the authenticated user holds at least one of the allowed roles.
 func RequireRoles(allowed ...domain.Role) func(http.Handler) http.Handler {
 	allowedSet := make(map[string]struct{}, len(allowed))
 	for _, r := range allowed {

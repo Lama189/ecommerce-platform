@@ -17,7 +17,6 @@ type service struct {
 	logger *slog.Logger
 }
 
-// NewService creates a new authentication service.
 func NewService(users UserReader, tokens TokenManager, logger *slog.Logger) Service {
 	if logger == nil {
 		logger = slog.Default()

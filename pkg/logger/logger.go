@@ -30,7 +30,6 @@ func (h *contextHandler) WithGroup(name string) slog.Handler {
 	return &contextHandler{Handler: h.Handler.WithGroup(name)}
 }
 
-// New creates a structured slog.Logger with service metadata and context support.
 func New(level, format, serviceName string) *slog.Logger {
 	var lvl slog.Level
 	switch strings.ToLower(level) {
@@ -55,12 +54,10 @@ func New(level, format, serviceName string) *slog.Logger {
 	return slog.New(&contextHandler{Handler: base}).With(slog.String("service", serviceName))
 }
 
-// WithRequestID attaches a request ID to the context for structured logging.
 func WithRequestID(ctx context.Context, requestID string) context.Context {
 	return context.WithValue(ctx, requestIDKey, requestID)
 }
 
-// RequestIDFromContext extracts the request ID from context if present.
 func RequestIDFromContext(ctx context.Context) string {
 	if v, ok := ctx.Value(requestIDKey).(string); ok {
 		return v

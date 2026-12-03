@@ -5,7 +5,6 @@ import (
 	"fmt"
 )
 
-// Base errors
 var (
 	ErrNotFound      = errors.New("not found")
 	ErrAlreadyExists = errors.New("already exists")
@@ -15,7 +14,6 @@ var (
 	ErrUnauthorized  = errors.New("unauthorized")
 )
 
-// User and Auth errors
 var (
 	ErrUserNotFound       = fmt.Errorf("%w: user not found", ErrNotFound)
 	ErrUserAlreadyExists  = fmt.Errorf("%w: user already exists", ErrAlreadyExists)

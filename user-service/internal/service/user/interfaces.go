@@ -6,7 +6,6 @@ import (
 	"github.com/Lama189/ecommerce-platform/user-service/internal/domain"
 )
 
-// Repository defines persistence operations required by the user service.
 type Repository interface {
 	Create(ctx context.Context, user *domain.User) error
 	GetByID(ctx context.Context, id int64) (*domain.User, error)
@@ -17,7 +16,6 @@ type Repository interface {
 	ExistsByEmail(ctx context.Context, email string) (bool, error)
 }
 
-// Service defines user management use cases.
 type Service interface {
 	CreateUser(ctx context.Context, req RegisterRequest) (*UserResponse, error)
 	GetUsers(ctx context.Context, page, size int) (*UserPageResponse, error)

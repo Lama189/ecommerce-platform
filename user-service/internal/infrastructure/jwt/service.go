@@ -15,14 +15,12 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-// Claims represents the custom JWT payload issued by user-service.
 type Claims struct {
 	UserID int64    `json:"id"`
 	Roles  []string `json:"roles"`
 	jwt.RegisteredClaims
 }
 
-// JWK represents a single JSON Web Key in a JWKS response.
 type JWK struct {
 	Kty string `json:"kty"`
 	Use string `json:"use"`
@@ -32,12 +30,10 @@ type JWK struct {
 	E   string `json:"e"`
 }
 
-// JWKSet represents the /.well-known/jwks.json payload.
 type JWKSet struct {
 	Keys []JWK `json:"keys"`
 }
 
-// Service handles RS256 JWT signing, verification, and JWKS export.
 type Service struct {
 	privateKey *rsa.PrivateKey
 	publicKey  *rsa.PublicKey
@@ -45,7 +41,6 @@ type Service struct {
 	ttl        time.Duration
 }
 
-// NewService loads RSA keypair from PEM files and initializes the JWT service.
 func NewService(privateKeyPath, publicKeyPath string, ttl time.Duration) (*Service, error) {
 	privBytes, err := os.ReadFile(privateKeyPath)
 	if err != nil {
@@ -95,7 +90,6 @@ func NewService(privateKeyPath, publicKeyPath string, ttl time.Duration) (*Servi
 	return NewServiceWithKeys(privKey, pubKey, ttl), nil
 }
 
-// NewServiceWithKeys creates a JWT service directly from in-memory RSA keys (useful for tests).
 func NewServiceWithKeys(privKey *rsa.PrivateKey, pubKey *rsa.PublicKey, ttl time.Duration) *Service {
 	if pubKey == nil && privKey != nil {
 		pubKey = &privKey.PublicKey
@@ -108,7 +102,6 @@ func NewServiceWithKeys(privKey *rsa.PrivateKey, pubKey *rsa.PublicKey, ttl time
 	}
 }
 
-// GenerateAccessToken signs an RS256 access token for the given user.
 func (s *Service) GenerateAccessToken(user *domain.User) (string, int64, error) {
 	now := time.Now().UTC()
 	exp := now.Add(s.ttl)
@@ -134,7 +127,6 @@ func (s *Service) GenerateAccessToken(user *domain.User) (string, int64, error) 
 	return signed, int64(s.ttl.Seconds()), nil
 }
 
-// ValidateToken parses and verifies an RS256 JWT and returns its claims.
 func (s *Service) ValidateToken(tokenStr string) (*Claims, error) {
 	token, err := jwt.ParseWithClaims(tokenStr, &Claims{}, func(t *jwt.Token) (any, error) {
 		if _, ok := t.Method.(*jwt.SigningMethodRSA); !ok {
@@ -154,7 +146,6 @@ func (s *Service) ValidateToken(tokenStr string) (*Claims, error) {
 	return claims, nil
 }
 
-// JWKSet returns the public RSA key formatted as a JSON Web Key Set.
 func (s *Service) JWKSet() JWKSet {
 	nBytes := s.publicKey.N.Bytes()
 	eBytes := big.NewInt(int64(s.publicKey.E)).Bytes()

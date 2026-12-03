@@ -21,7 +21,6 @@ type service struct {
 	logger *slog.Logger
 }
 
-// NewService creates a new user service.
 func NewService(repo Repository, logger *slog.Logger) Service {
 	if logger == nil {
 		logger = slog.Default()

@@ -12,7 +12,6 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.26.0"
 )
 
-// Config holds OpenTelemetry tracing settings.
 type Config struct {
 	Enabled     bool
 	Endpoint    string
@@ -20,7 +19,6 @@ type Config struct {
 	SampleRate  float64
 }
 
-// Init configures the global OpenTelemetry tracer provider and returns a shutdown hook.
 func Init(ctx context.Context, cfg Config) (func(context.Context) error, error) {
 	if !cfg.Enabled {
 		return func(context.Context) error { return nil }, nil
