@@ -27,7 +27,7 @@ func (m *mockUoWManager) Do(_ context.Context, fn func(uow uow.UnitOfWork) error
 
 type mockUoW struct{ state *mockState }
 
-func (u *mockUoW) Orders() uow.OrderRepository { return &mockOrderRepo{state: u.state} }
+func (u *mockUoW) Orders() uow.OrderRepository  { return &mockOrderRepo{state: u.state} }
 func (u *mockUoW) Outbox() uow.OutboxRepository { return &mockOutboxRepo{state: u.state} }
 func (u *mockUoW) ProcessedEvents() uow.ProcessedEventRepository {
 	return &mockInboxRepo{state: u.state}

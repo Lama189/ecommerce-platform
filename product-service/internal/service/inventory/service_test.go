@@ -38,8 +38,10 @@ type mockUoW struct {
 	state *mockState
 }
 
-func (u *mockUoW) Products() uow.ProductRepository         { return &mockInvProductRepo{state: u.state} }
-func (u *mockUoW) Reservations() uow.ReservationRepository { return &mockReservationRepo{state: u.state} }
+func (u *mockUoW) Products() uow.ProductRepository { return &mockInvProductRepo{state: u.state} }
+func (u *mockUoW) Reservations() uow.ReservationRepository {
+	return &mockReservationRepo{state: u.state}
+}
 
 type mockInvProductRepo struct{ state *mockState }
 

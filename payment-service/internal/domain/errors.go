@@ -15,9 +15,9 @@ var (
 )
 
 var (
-	ErrPaymentNotFound     = fmt.Errorf("%w: payment not found", ErrNotFound)
-	ErrInvalidAmount       = fmt.Errorf("%w: amount must be positive", ErrInvalidInput)
-	ErrInvalidCurrency     = fmt.Errorf("%w: currency must be a 3-letter ISO code", ErrInvalidInput)
+	ErrPaymentNotFound      = fmt.Errorf("%w: payment not found", ErrNotFound)
+	ErrInvalidAmount        = fmt.Errorf("%w: amount must be positive", ErrInvalidInput)
+	ErrInvalidCurrency      = fmt.Errorf("%w: currency must be a 3-letter ISO code", ErrInvalidInput)
 	ErrInvalidLedgerAccount = fmt.Errorf("%w: invalid ledger account", ErrInvalidInput)
-	ErrPaymentCannotRefund = fmt.Errorf("%w: only completed payment can be refunded", ErrPrecondition)
+	ErrPaymentCannotRefund  = fmt.Errorf("%w: only completed payment can be refunded", ErrPrecondition)
 )

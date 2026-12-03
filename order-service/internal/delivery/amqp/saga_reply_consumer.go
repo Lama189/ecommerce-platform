@@ -14,13 +14,13 @@ import (
 )
 
 const (
-	DeadLetterExchange         = "ecommerce.dlx"
-	DeadLetterQueue            = "ecommerce.dlq"
-	OrderSagaRepliesExchange   = "order.saga.replies"
-	OrderSagaRepliesQueue      = "order-saga-replies"
-	RoutingKeyPaymentCharged   = "saga.reply.payment.charged"
-	RoutingKeyPaymentFailed    = "saga.reply.payment.failed"
-	RoutingKeyPaymentRefunded  = "saga.reply.payment.refunded"
+	DeadLetterExchange        = "ecommerce.dlx"
+	DeadLetterQueue           = "ecommerce.dlq"
+	OrderSagaRepliesExchange  = "order.saga.replies"
+	OrderSagaRepliesQueue     = "order-saga-replies"
+	RoutingKeyPaymentCharged  = "saga.reply.payment.charged"
+	RoutingKeyPaymentFailed   = "saga.reply.payment.failed"
+	RoutingKeyPaymentRefunded = "saga.reply.payment.refunded"
 )
 
 type SagaReplyConsumer struct {
