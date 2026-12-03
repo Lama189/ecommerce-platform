@@ -1,6 +1,7 @@
 go 1.26.5
 
 use (
+	./api-gateway
 	./gen/go
 	./notification-service
 	./order-service
