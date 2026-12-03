@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+  namespace: ecommerce
+spec:
+  selector:
+    app: notification-service
+  ports:
+    - port: 9094
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+  namespace: ecommerce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification-service
+  template:
+    metadata:
+      labels:
+        app: notification-service
+    spec:
+      containers:
+        - name: notification-service
+          image: ecommerce-platform-notification-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9094
+          env:
+            - name: HTTP_PORT
+              value: ":9094"
+            - name: RMQ_USER
+              valueFrom: { secretKeyRef: { name: rabbitmq-credentials, key: RABBITMQ_USER } }
+            - name: RMQ_PASS
+              valueFrom: { secretKeyRef: { name: rabbitmq-credentials, key: RABBITMQ_PASSWORD } }
+            - name: RABBITMQ_URL
+              value: "amqp://$(RMQ_USER):$(RMQ_PASS)@rabbitmq:5672/"
+          resources:
+            requests: { memory: "32Mi", cpu: "25m" }
+            limits: { memory: "64Mi", cpu: "100m" }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 9094 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 9094 }
+            initialDelaySeconds: 10
+            periodSeconds: 15

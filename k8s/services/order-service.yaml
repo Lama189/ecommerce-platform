@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-service
+  namespace: ecommerce
+spec:
+  selector:
+    app: order-service
+  ports:
+    - name: grpc
+      port: 50053
+    - name: http
+      port: 9093
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+  namespace: ecommerce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-service
+  template:
+    metadata:
+      labels:
+        app: order-service
+    spec:
+      containers:
+        - name: order-service
+          image: ecommerce-platform-order-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 50053
+            - containerPort: 9093
+          env:
+            - name: GRPC_PORT
+              value: ":50053"
+            - name: HTTP_PORT
+              value: ":9093"
+            - name: PRODUCT_GRPC_ADDRESS
+              value: "product-service:50051"
+            - name: PG_USER
+              valueFrom: { secretKeyRef: { name: postgres-order-credentials, key: POSTGRES_USER } }
+            - name: PG_PASS
+              valueFrom: { secretKeyRef: { name: postgres-order-credentials, key: POSTGRES_PASSWORD } }
+            - name: PG_DB
+              valueFrom: { secretKeyRef: { name: postgres-order-credentials, key: POSTGRES_DB } }
+            - name: DATABASE_URL
+              value: "postgres://$(PG_USER):$(PG_PASS)@postgres-order:5432/$(PG_DB)?sslmode=disable"
+            - name: RMQ_USER
+              valueFrom: { secretKeyRef: { name: rabbitmq-credentials, key: RABBITMQ_USER } }
+            - name: RMQ_PASS
+              valueFrom: { secretKeyRef: { name: rabbitmq-credentials, key: RABBITMQ_PASSWORD } }
+            - name: RABBITMQ_URL
+              value: "amqp://$(RMQ_USER):$(RMQ_PASS)@rabbitmq:5672/"
+          resources:
+            requests: { memory: "64Mi", cpu: "50m" }
+            limits: { memory: "128Mi", cpu: "250m" }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 9093 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 9093 }
+            initialDelaySeconds: 10
+            periodSeconds: 15

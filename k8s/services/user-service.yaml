@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service
+  namespace: ecommerce
+spec:
+  selector:
+    app: user-service
+  ports:
+    - port: 8081
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+  namespace: ecommerce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      containers:
+        - name: user-service
+          image: ecommerce-platform-user-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+          env:
+            - name: HTTP_PORT
+              value: ":8081"
+            - name: PG_USER
+              valueFrom: { secretKeyRef: { name: postgres-user-credentials, key: POSTGRES_USER } }
+            - name: PG_PASS
+              valueFrom: { secretKeyRef: { name: postgres-user-credentials, key: POSTGRES_PASSWORD } }
+            - name: PG_DB
+              valueFrom: { secretKeyRef: { name: postgres-user-credentials, key: POSTGRES_DB } }
+            - name: DATABASE_URL
+              value: "postgres://$(PG_USER):$(PG_PASS)@postgres-user:5432/$(PG_DB)?sslmode=disable"
+            - name: JWT_PRIVATE_KEY_PATH
+              value: "/app/keys/private.pem"
+            - name: JWT_PUBLIC_KEY_PATH
+              value: "/app/keys/public.pem"
+          volumeMounts:
+            - name: jwt-keys
+              mountPath: /app/keys
+              readOnly: true
+          resources:
+            requests: { memory: "64Mi", cpu: "50m" }
+            limits: { memory: "128Mi", cpu: "250m" }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8081 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8081 }
+            initialDelaySeconds: 10
+            periodSeconds: 15
+      volumes:
+        - name: jwt-keys
+          secret:
+            secretName: user-jwt-keys
