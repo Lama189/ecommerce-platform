@@ -38,15 +38,15 @@ func (u *useCase) ListProducts(ctx context.Context, page, size int32) (*ProductP
 }
 
 func (u *useCase) GetProduct(ctx context.Context, id string) (*ProductDTO, error) {
-	p, err := u.client.GetProduct(ctx, &productv1.GetProductRequest{Id: id})
+	resp, err := u.client.GetProduct(ctx, &productv1.GetProductRequest{Id: id})
 	if err != nil {
 		return nil, err
 	}
-	return toProductDTO(p), nil
+	return toProductDTO(resp.GetProduct()), nil
 }
 
 func (u *useCase) CreateProduct(ctx context.Context, input CreateProductInput) (*ProductDTO, error) {
-	p, err := u.client.CreateProduct(ctx, &productv1.CreateProductRequest{
+	resp, err := u.client.CreateProduct(ctx, &productv1.CreateProductRequest{
 		Sku:           input.SKU,
 		Name:          input.Name,
 		Description:   input.Description,
@@ -57,11 +57,11 @@ func (u *useCase) CreateProduct(ctx context.Context, input CreateProductInput) (
 	if err != nil {
 		return nil, err
 	}
-	return toProductDTO(p), nil
+	return toProductDTO(resp.GetProduct()), nil
 }
 
 func (u *useCase) UpdateProduct(ctx context.Context, id string, input UpdateProductInput) (*ProductDTO, error) {
-	p, err := u.client.UpdateProduct(ctx, &productv1.UpdateProductRequest{
+	resp, err := u.client.UpdateProduct(ctx, &productv1.UpdateProductRequest{
 		Id:          id,
 		Sku:         input.SKU,
 		Name:        input.Name,
@@ -73,16 +73,16 @@ func (u *useCase) UpdateProduct(ctx context.Context, id string, input UpdateProd
 	if err != nil {
 		return nil, err
 	}
-	return toProductDTO(p), nil
+	return toProductDTO(resp.GetProduct()), nil
 }
 
 func (u *useCase) AdjustStock(ctx context.Context, id string, delta int32) (*ProductDTO, error) {
-	p, err := u.client.AdjustStock(ctx, &productv1.AdjustStockRequest{
+	resp, err := u.client.AdjustStock(ctx, &productv1.AdjustStockRequest{
 		Id:    id,
 		Delta: delta,
 	})
 	if err != nil {
 		return nil, err
 	}
-	return toProductDTO(p), nil
+	return toProductDTO(resp.GetProduct()), nil
 }

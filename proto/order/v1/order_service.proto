@@ -7,18 +7,18 @@ option go_package = "github.com/Lama189/ecommerce-platform/gen/go/order/v1;order
 import "google/protobuf/timestamp.proto";
 
 service OrderService {
-  rpc CreateOrder(CreateOrderRequest) returns (Order);
-  rpc GetOrder(GetOrderRequest) returns (Order);
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
   rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse);
 }
 
 enum OrderStatus {
   ORDER_STATUS_UNSPECIFIED = 0;
-  CREATED = 1;
-  STOCK_RESERVED = 2;
-  PAID = 3;
-  CONFIRMED = 4;
-  CANCELLED = 5;
+  ORDER_STATUS_CREATED = 1;
+  ORDER_STATUS_STOCK_RESERVED = 2;
+  ORDER_STATUS_PAID = 3;
+  ORDER_STATUS_CONFIRMED = 4;
+  ORDER_STATUS_CANCELLED = 5;
 }
 
 message OrderItemInput {
@@ -31,9 +31,17 @@ message CreateOrderRequest {
   repeated OrderItemInput items = 2;
 }
 
+message CreateOrderResponse {
+  Order order = 1;
+}
+
 message GetOrderRequest {
   string id = 1;
   int64 user_id = 2;
+}
+
+message GetOrderResponse {
+  Order order = 1;
 }
 
 message ListOrdersRequest {

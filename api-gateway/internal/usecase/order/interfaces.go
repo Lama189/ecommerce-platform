@@ -7,8 +7,8 @@ import (
 )
 
 type Client interface {
-	CreateOrder(ctx context.Context, req *orderv1.CreateOrderRequest) (*orderv1.Order, error)
-	GetOrder(ctx context.Context, req *orderv1.GetOrderRequest) (*orderv1.Order, error)
+	CreateOrder(ctx context.Context, req *orderv1.CreateOrderRequest) (*orderv1.CreateOrderResponse, error)
+	GetOrder(ctx context.Context, req *orderv1.GetOrderRequest) (*orderv1.GetOrderResponse, error)
 	ListOrders(ctx context.Context, req *orderv1.ListOrdersRequest) (*orderv1.ListOrdersResponse, error)
 }
 

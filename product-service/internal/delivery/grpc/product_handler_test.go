@@ -71,7 +71,7 @@ func TestProductGRPCServer_ValidationAndErrorMapping(t *testing.T) {
 		Price:    1500,
 		Currency: "USD",
 	})
-	if err != nil || created.GetSku() != "SKU-1" {
+	if err != nil || created.GetProduct().GetSku() != "SKU-1" {
 		t.Fatalf("unexpected CreateProduct result: resp=%v err=%v", created, err)
 	}
 }

@@ -46,7 +46,7 @@ func (s *ProductGRPCServer) ListProducts(ctx context.Context, req *productv1.Lis
 	}, nil
 }
 
-func (s *ProductGRPCServer) GetProduct(ctx context.Context, req *productv1.GetProductRequest) (*productv1.Product, error) {
+func (s *ProductGRPCServer) GetProduct(ctx context.Context, req *productv1.GetProductRequest) (*productv1.GetProductResponse, error) {
 	id, err := uuid.Parse(req.GetId())
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid product id")
@@ -57,10 +57,10 @@ func (s *ProductGRPCServer) GetProduct(ctx context.Context, req *productv1.GetPr
 		return nil, mapDomainError(err)
 	}
 
-	return toProtoProduct(p), nil
+	return &productv1.GetProductResponse{Product: toProtoProduct(p)}, nil
 }
 
-func (s *ProductGRPCServer) CreateProduct(ctx context.Context, req *productv1.CreateProductRequest) (*productv1.Product, error) {
+func (s *ProductGRPCServer) CreateProduct(ctx context.Context, req *productv1.CreateProductRequest) (*productv1.CreateProductResponse, error) {
 	p, err := s.products.CreateProduct(ctx, product.CreateProductRequest{
 		SKU:           req.GetSku(),
 		Name:          req.GetName(),
@@ -73,10 +73,10 @@ func (s *ProductGRPCServer) CreateProduct(ctx context.Context, req *productv1.Cr
 		return nil, mapDomainError(err)
 	}
 
-	return toProtoProduct(p), nil
+	return &productv1.CreateProductResponse{Product: toProtoProduct(p)}, nil
 }
 
-func (s *ProductGRPCServer) UpdateProduct(ctx context.Context, req *productv1.UpdateProductRequest) (*productv1.Product, error) {
+func (s *ProductGRPCServer) UpdateProduct(ctx context.Context, req *productv1.UpdateProductRequest) (*productv1.UpdateProductResponse, error) {
 	id, err := uuid.Parse(req.GetId())
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid product id")
@@ -95,10 +95,10 @@ func (s *ProductGRPCServer) UpdateProduct(ctx context.Context, req *productv1.Up
 		return nil, mapDomainError(err)
 	}
 
-	return toProtoProduct(p), nil
+	return &productv1.UpdateProductResponse{Product: toProtoProduct(p)}, nil
 }
 
-func (s *ProductGRPCServer) AdjustStock(ctx context.Context, req *productv1.AdjustStockRequest) (*productv1.Product, error) {
+func (s *ProductGRPCServer) AdjustStock(ctx context.Context, req *productv1.AdjustStockRequest) (*productv1.AdjustStockResponse, error) {
 	id, err := uuid.Parse(req.GetId())
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid product id")
@@ -109,10 +109,10 @@ func (s *ProductGRPCServer) AdjustStock(ctx context.Context, req *productv1.Adju
 		return nil, mapDomainError(err)
 	}
 
-	return toProtoProduct(p), nil
+	return &productv1.AdjustStockResponse{Product: toProtoProduct(p)}, nil
 }
 
-func (s *ProductGRPCServer) ReserveStock(ctx context.Context, req *productv1.ReserveStockRequest) (*productv1.ReservationResponse, error) {
+func (s *ProductGRPCServer) ReserveStock(ctx context.Context, req *productv1.ReserveStockRequest) (*productv1.ReserveStockResponse, error) {
 	orderID, err := uuid.Parse(req.GetOrderId())
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid order id")
@@ -135,10 +135,13 @@ func (s *ProductGRPCServer) ReserveStock(ctx context.Context, req *productv1.Res
 		return nil, mapDomainError(err)
 	}
 
-	return toProtoReservationResponse(orderID, reservations), nil
+	return &productv1.ReserveStockResponse{
+		OrderId: orderID.String(),
+		Items:   toProtoReservationLines(reservations),
+	}, nil
 }
 
-func (s *ProductGRPCServer) ConfirmReservation(ctx context.Context, req *productv1.OrderReference) (*productv1.ReservationResponse, error) {
+func (s *ProductGRPCServer) ConfirmReservation(ctx context.Context, req *productv1.ConfirmReservationRequest) (*productv1.ConfirmReservationResponse, error) {
 	orderID, err := uuid.Parse(req.GetOrderId())
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid order id")
@@ -149,10 +152,13 @@ func (s *ProductGRPCServer) ConfirmReservation(ctx context.Context, req *product
 		return nil, mapDomainError(err)
 	}
 
-	return toProtoReservationResponse(orderID, reservations), nil
+	return &productv1.ConfirmReservationResponse{
+		OrderId: orderID.String(),
+		Items:   toProtoReservationLines(reservations),
+	}, nil
 }
 
-func (s *ProductGRPCServer) ReleaseReservation(ctx context.Context, req *productv1.OrderReference) (*productv1.ReservationResponse, error) {
+func (s *ProductGRPCServer) ReleaseReservation(ctx context.Context, req *productv1.ReleaseReservationRequest) (*productv1.ReleaseReservationResponse, error) {
 	orderID, err := uuid.Parse(req.GetOrderId())
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid order id")
@@ -163,7 +169,10 @@ func (s *ProductGRPCServer) ReleaseReservation(ctx context.Context, req *product
 		return nil, mapDomainError(err)
 	}
 
-	return toProtoReservationResponse(orderID, reservations), nil
+	return &productv1.ReleaseReservationResponse{
+		OrderId: orderID.String(),
+		Items:   toProtoReservationLines(reservations),
+	}, nil
 }
 
 func toProtoProduct(p *domain.Product) *productv1.Product {
@@ -181,7 +190,7 @@ func toProtoProduct(p *domain.Product) *productv1.Product {
 	}
 }
 
-func toProtoReservationResponse(orderID uuid.UUID, reservations []*domain.StockReservation) *productv1.ReservationResponse {
+func toProtoReservationLines(reservations []*domain.StockReservation) []*productv1.ReservationLine {
 	lines := make([]*productv1.ReservationLine, 0, len(reservations))
 	for _, r := range reservations {
 		lines = append(lines, &productv1.ReservationLine{
@@ -190,20 +199,17 @@ func toProtoReservationResponse(orderID uuid.UUID, reservations []*domain.StockR
 			Status:    toProtoReservationStatus(r.Status),
 		})
 	}
-	return &productv1.ReservationResponse{
-		OrderId: orderID.String(),
-		Items:   lines,
-	}
+	return lines
 }
 
 func toProtoReservationStatus(s domain.ReservationStatus) productv1.ReservationStatus {
 	switch s {
 	case domain.ReservationStatusReserved:
-		return productv1.ReservationStatus_RESERVED
+		return productv1.ReservationStatus_RESERVATION_STATUS_RESERVED
 	case domain.ReservationStatusConfirmed:
-		return productv1.ReservationStatus_CONFIRMED
+		return productv1.ReservationStatus_RESERVATION_STATUS_CONFIRMED
 	case domain.ReservationStatusReleased:
-		return productv1.ReservationStatus_RELEASED
+		return productv1.ReservationStatus_RESERVATION_STATUS_RELEASED
 	default:
 		return productv1.ReservationStatus_RESERVATION_STATUS_UNSPECIFIED
 	}

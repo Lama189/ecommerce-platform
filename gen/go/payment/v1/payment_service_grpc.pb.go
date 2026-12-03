@@ -28,9 +28,9 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type PaymentServiceClient interface {
-	GetPaymentByOrderID(ctx context.Context, in *GetPaymentByOrderIDRequest, opts ...grpc.CallOption) (*Payment, error)
-	GetLedgerBalance(ctx context.Context, in *GetLedgerBalanceRequest, opts ...grpc.CallOption) (*LedgerBalanceResponse, error)
-	CheckLedgerIntegrity(ctx context.Context, in *CheckLedgerIntegrityRequest, opts ...grpc.CallOption) (*LedgerIntegrityResponse, error)
+	GetPaymentByOrderID(ctx context.Context, in *GetPaymentByOrderIDRequest, opts ...grpc.CallOption) (*GetPaymentByOrderIDResponse, error)
+	GetLedgerBalance(ctx context.Context, in *GetLedgerBalanceRequest, opts ...grpc.CallOption) (*GetLedgerBalanceResponse, error)
+	CheckLedgerIntegrity(ctx context.Context, in *CheckLedgerIntegrityRequest, opts ...grpc.CallOption) (*CheckLedgerIntegrityResponse, error)
 }
 
 type paymentServiceClient struct {
@@ -41,9 +41,9 @@ func NewPaymentServiceClient(cc grpc.ClientConnInterface) PaymentServiceClient {
 	return &paymentServiceClient{cc}
 }
 
-func (c *paymentServiceClient) GetPaymentByOrderID(ctx context.Context, in *GetPaymentByOrderIDRequest, opts ...grpc.CallOption) (*Payment, error) {
+func (c *paymentServiceClient) GetPaymentByOrderID(ctx context.Context, in *GetPaymentByOrderIDRequest, opts ...grpc.CallOption) (*GetPaymentByOrderIDResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Payment)
+	out := new(GetPaymentByOrderIDResponse)
 	err := c.cc.Invoke(ctx, PaymentService_GetPaymentByOrderID_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -51,9 +51,9 @@ func (c *paymentServiceClient) GetPaymentByOrderID(ctx context.Context, in *GetP
 	return out, nil
 }
 
-func (c *paymentServiceClient) GetLedgerBalance(ctx context.Context, in *GetLedgerBalanceRequest, opts ...grpc.CallOption) (*LedgerBalanceResponse, error) {
+func (c *paymentServiceClient) GetLedgerBalance(ctx context.Context, in *GetLedgerBalanceRequest, opts ...grpc.CallOption) (*GetLedgerBalanceResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(LedgerBalanceResponse)
+	out := new(GetLedgerBalanceResponse)
 	err := c.cc.Invoke(ctx, PaymentService_GetLedgerBalance_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -61,9 +61,9 @@ func (c *paymentServiceClient) GetLedgerBalance(ctx context.Context, in *GetLedg
 	return out, nil
 }
 
-func (c *paymentServiceClient) CheckLedgerIntegrity(ctx context.Context, in *CheckLedgerIntegrityRequest, opts ...grpc.CallOption) (*LedgerIntegrityResponse, error) {
+func (c *paymentServiceClient) CheckLedgerIntegrity(ctx context.Context, in *CheckLedgerIntegrityRequest, opts ...grpc.CallOption) (*CheckLedgerIntegrityResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(LedgerIntegrityResponse)
+	out := new(CheckLedgerIntegrityResponse)
 	err := c.cc.Invoke(ctx, PaymentService_CheckLedgerIntegrity_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -75,9 +75,9 @@ func (c *paymentServiceClient) CheckLedgerIntegrity(ctx context.Context, in *Che
 // All implementations must embed UnimplementedPaymentServiceServer
 // for forward compatibility.
 type PaymentServiceServer interface {
-	GetPaymentByOrderID(context.Context, *GetPaymentByOrderIDRequest) (*Payment, error)
-	GetLedgerBalance(context.Context, *GetLedgerBalanceRequest) (*LedgerBalanceResponse, error)
-	CheckLedgerIntegrity(context.Context, *CheckLedgerIntegrityRequest) (*LedgerIntegrityResponse, error)
+	GetPaymentByOrderID(context.Context, *GetPaymentByOrderIDRequest) (*GetPaymentByOrderIDResponse, error)
+	GetLedgerBalance(context.Context, *GetLedgerBalanceRequest) (*GetLedgerBalanceResponse, error)
+	CheckLedgerIntegrity(context.Context, *CheckLedgerIntegrityRequest) (*CheckLedgerIntegrityResponse, error)
 	mustEmbedUnimplementedPaymentServiceServer()
 }
 
@@ -88,13 +88,13 @@ type PaymentServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedPaymentServiceServer struct{}
 
-func (UnimplementedPaymentServiceServer) GetPaymentByOrderID(context.Context, *GetPaymentByOrderIDRequest) (*Payment, error) {
+func (UnimplementedPaymentServiceServer) GetPaymentByOrderID(context.Context, *GetPaymentByOrderIDRequest) (*GetPaymentByOrderIDResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPaymentByOrderID not implemented")
 }
-func (UnimplementedPaymentServiceServer) GetLedgerBalance(context.Context, *GetLedgerBalanceRequest) (*LedgerBalanceResponse, error) {
+func (UnimplementedPaymentServiceServer) GetLedgerBalance(context.Context, *GetLedgerBalanceRequest) (*GetLedgerBalanceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetLedgerBalance not implemented")
 }
-func (UnimplementedPaymentServiceServer) CheckLedgerIntegrity(context.Context, *CheckLedgerIntegrityRequest) (*LedgerIntegrityResponse, error) {
+func (UnimplementedPaymentServiceServer) CheckLedgerIntegrity(context.Context, *CheckLedgerIntegrityRequest) (*CheckLedgerIntegrityResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CheckLedgerIntegrity not implemented")
 }
 func (UnimplementedPaymentServiceServer) mustEmbedUnimplementedPaymentServiceServer() {}

@@ -43,11 +43,11 @@ func TestPaymentGRPCServer(t *testing.T) {
 	}
 
 	p, err := h.GetPaymentByOrderID(ctx, &paymentv1.GetPaymentByOrderIDRequest{OrderId: uuid.NewString()})
-	if err != nil || p.GetStatus() != paymentv1.PaymentStatus_COMPLETED {
+	if err != nil || p.GetPayment().GetStatus() != paymentv1.PaymentStatus_PAYMENT_STATUS_COMPLETED {
 		t.Fatalf("unexpected GetPaymentByOrderID: resp=%v err=%v", p, err)
 	}
 
-	bal, err := h.GetLedgerBalance(ctx, &paymentv1.GetLedgerBalanceRequest{Account: paymentv1.LedgerAccount_GATEWAY_CLEARING})
+	bal, err := h.GetLedgerBalance(ctx, &paymentv1.GetLedgerBalanceRequest{Account: paymentv1.LedgerAccount_LEDGER_ACCOUNT_GATEWAY_CLEARING})
 	if err != nil || bal.GetBalance() != 1000 {
 		t.Fatalf("unexpected GetLedgerBalance: resp=%v err=%v", bal, err)
 	}

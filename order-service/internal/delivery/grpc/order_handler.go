@@ -21,7 +21,7 @@ func NewOrderGRPCServer(orders order.Service) *OrderGRPCServer {
 	return &OrderGRPCServer{orders: orders}
 }
 
-func (s *OrderGRPCServer) CreateOrder(ctx context.Context, req *orderv1.CreateOrderRequest) (*orderv1.Order, error) {
+func (s *OrderGRPCServer) CreateOrder(ctx context.Context, req *orderv1.CreateOrderRequest) (*orderv1.CreateOrderResponse, error) {
 	if req.GetUserId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "invalid user id")
 	}
@@ -43,10 +43,10 @@ func (s *OrderGRPCServer) CreateOrder(ctx context.Context, req *orderv1.CreateOr
 		return nil, mapDomainError(err)
 	}
 
-	return toProtoOrder(created), nil
+	return &orderv1.CreateOrderResponse{Order: toProtoOrder(created)}, nil
 }
 
-func (s *OrderGRPCServer) GetOrder(ctx context.Context, req *orderv1.GetOrderRequest) (*orderv1.Order, error) {
+func (s *OrderGRPCServer) GetOrder(ctx context.Context, req *orderv1.GetOrderRequest) (*orderv1.GetOrderResponse, error) {
 	id, err := uuid.Parse(req.GetId())
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid order id")
@@ -60,7 +60,7 @@ func (s *OrderGRPCServer) GetOrder(ctx context.Context, req *orderv1.GetOrderReq
 		return nil, mapDomainError(err)
 	}
 
-	return toProtoOrder(o), nil
+	return &orderv1.GetOrderResponse{Order: toProtoOrder(o)}, nil
 }
 
 func (s *OrderGRPCServer) ListOrders(ctx context.Context, req *orderv1.ListOrdersRequest) (*orderv1.ListOrdersResponse, error) {
@@ -115,15 +115,15 @@ func toProtoOrder(o *domain.Order) *orderv1.Order {
 func toProtoOrderStatus(s domain.OrderStatus) orderv1.OrderStatus {
 	switch s {
 	case domain.OrderStatusCreated:
-		return orderv1.OrderStatus_CREATED
+		return orderv1.OrderStatus_ORDER_STATUS_CREATED
 	case domain.OrderStatusStockReserved:
-		return orderv1.OrderStatus_STOCK_RESERVED
+		return orderv1.OrderStatus_ORDER_STATUS_STOCK_RESERVED
 	case domain.OrderStatusPaid:
-		return orderv1.OrderStatus_PAID
+		return orderv1.OrderStatus_ORDER_STATUS_PAID
 	case domain.OrderStatusConfirmed:
-		return orderv1.OrderStatus_CONFIRMED
+		return orderv1.OrderStatus_ORDER_STATUS_CONFIRMED
 	case domain.OrderStatusCancelled:
-		return orderv1.OrderStatus_CANCELLED
+		return orderv1.OrderStatus_ORDER_STATUS_CANCELLED
 	default:
 		return orderv1.OrderStatus_ORDER_STATUS_UNSPECIFIED
 	}

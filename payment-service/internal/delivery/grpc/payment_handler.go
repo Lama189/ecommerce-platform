@@ -26,7 +26,7 @@ func NewPaymentGRPCServer(payments payment.Service, ledgerSvc ledger.Service) *P
 	}
 }
 
-func (s *PaymentGRPCServer) GetPaymentByOrderID(ctx context.Context, req *paymentv1.GetPaymentByOrderIDRequest) (*paymentv1.Payment, error) {
+func (s *PaymentGRPCServer) GetPaymentByOrderID(ctx context.Context, req *paymentv1.GetPaymentByOrderIDRequest) (*paymentv1.GetPaymentByOrderIDResponse, error) {
 	orderID, err := uuid.Parse(req.GetOrderId())
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid order id")
@@ -37,10 +37,10 @@ func (s *PaymentGRPCServer) GetPaymentByOrderID(ctx context.Context, req *paymen
 		return nil, mapDomainError(err)
 	}
 
-	return toProtoPayment(p), nil
+	return &paymentv1.GetPaymentByOrderIDResponse{Payment: toProtoPayment(p)}, nil
 }
 
-func (s *PaymentGRPCServer) GetLedgerBalance(ctx context.Context, req *paymentv1.GetLedgerBalanceRequest) (*paymentv1.LedgerBalanceResponse, error) {
+func (s *PaymentGRPCServer) GetLedgerBalance(ctx context.Context, req *paymentv1.GetLedgerBalanceRequest) (*paymentv1.GetLedgerBalanceResponse, error) {
 	account, err := toDomainAccount(req.GetAccount())
 	if err != nil {
 		return nil, mapDomainError(err)
@@ -51,18 +51,18 @@ func (s *PaymentGRPCServer) GetLedgerBalance(ctx context.Context, req *paymentv1
 		return nil, mapDomainError(err)
 	}
 
-	return &paymentv1.LedgerBalanceResponse{
+	return &paymentv1.GetLedgerBalanceResponse{
 		Account: req.GetAccount(),
 		Balance: balance,
 	}, nil
 }
 
-func (s *PaymentGRPCServer) CheckLedgerIntegrity(ctx context.Context, _ *paymentv1.CheckLedgerIntegrityRequest) (*paymentv1.LedgerIntegrityResponse, error) {
+func (s *PaymentGRPCServer) CheckLedgerIntegrity(ctx context.Context, _ *paymentv1.CheckLedgerIntegrityRequest) (*paymentv1.CheckLedgerIntegrityResponse, error) {
 	balanced, err := s.ledger.IsBalanced(ctx)
 	if err != nil {
 		return nil, mapDomainError(err)
 	}
-	return &paymentv1.LedgerIntegrityResponse{
+	return &paymentv1.CheckLedgerIntegrityResponse{
 		Balanced: balanced,
 	}, nil
 }
@@ -84,11 +84,11 @@ func toProtoPayment(p *domain.Payment) *paymentv1.Payment {
 func toProtoPaymentStatus(s domain.PaymentStatus) paymentv1.PaymentStatus {
 	switch s {
 	case domain.PaymentStatusCompleted:
-		return paymentv1.PaymentStatus_COMPLETED
+		return paymentv1.PaymentStatus_PAYMENT_STATUS_COMPLETED
 	case domain.PaymentStatusFailed:
-		return paymentv1.PaymentStatus_FAILED
+		return paymentv1.PaymentStatus_PAYMENT_STATUS_FAILED
 	case domain.PaymentStatusRefunded:
-		return paymentv1.PaymentStatus_REFUNDED
+		return paymentv1.PaymentStatus_PAYMENT_STATUS_REFUNDED
 	default:
 		return paymentv1.PaymentStatus_PAYMENT_STATUS_UNSPECIFIED
 	}
@@ -96,9 +96,9 @@ func toProtoPaymentStatus(s domain.PaymentStatus) paymentv1.PaymentStatus {
 
 func toDomainAccount(a paymentv1.LedgerAccount) (domain.LedgerAccount, error) {
 	switch a {
-	case paymentv1.LedgerAccount_GATEWAY_CLEARING:
+	case paymentv1.LedgerAccount_LEDGER_ACCOUNT_GATEWAY_CLEARING:
 		return domain.LedgerAccountGatewayClearing, nil
-	case paymentv1.LedgerAccount_MERCHANT_REVENUE:
+	case paymentv1.LedgerAccount_LEDGER_ACCOUNT_MERCHANT_REVENUE:
 		return domain.LedgerAccountMerchantRevenue, nil
 	default:
 		return "", domain.ErrInvalidLedgerAccount

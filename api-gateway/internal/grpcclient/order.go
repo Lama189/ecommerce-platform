@@ -23,13 +23,13 @@ func NewOrderClient(conn *grpc.ClientConn, timeout time.Duration) *OrderClient {
 	}
 }
 
-func (c *OrderClient) CreateOrder(ctx context.Context, req *orderv1.CreateOrderRequest) (*orderv1.Order, error) {
+func (c *OrderClient) CreateOrder(ctx context.Context, req *orderv1.CreateOrderRequest) (*orderv1.CreateOrderResponse, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 	return c.client.CreateOrder(ctx, req)
 }
 
-func (c *OrderClient) GetOrder(ctx context.Context, req *orderv1.GetOrderRequest) (*orderv1.Order, error) {
+func (c *OrderClient) GetOrder(ctx context.Context, req *orderv1.GetOrderRequest) (*orderv1.GetOrderResponse, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 	return c.client.GetOrder(ctx, req)

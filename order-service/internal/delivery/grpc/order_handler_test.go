@@ -37,7 +37,7 @@ func TestOrderGRPCServer(t *testing.T) {
 		UserId: 1,
 		Items:  []*orderv1.OrderItemInput{{ProductId: uuid.NewString(), Quantity: 2}},
 	})
-	if err != nil || resp.GetStatus() != orderv1.OrderStatus_STOCK_RESERVED {
+	if err != nil || resp.GetOrder().GetStatus() != orderv1.OrderStatus_ORDER_STATUS_STOCK_RESERVED {
 		t.Fatalf("unexpected CreateOrder: resp=%v err=%v", resp, err)
 	}
 

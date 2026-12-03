@@ -23,19 +23,19 @@ func NewPaymentClient(conn *grpc.ClientConn, timeout time.Duration) *PaymentClie
 	}
 }
 
-func (c *PaymentClient) GetPaymentByOrderID(ctx context.Context, req *paymentv1.GetPaymentByOrderIDRequest) (*paymentv1.Payment, error) {
+func (c *PaymentClient) GetPaymentByOrderID(ctx context.Context, req *paymentv1.GetPaymentByOrderIDRequest) (*paymentv1.GetPaymentByOrderIDResponse, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 	return c.client.GetPaymentByOrderID(ctx, req)
 }
 
-func (c *PaymentClient) GetLedgerBalance(ctx context.Context, req *paymentv1.GetLedgerBalanceRequest) (*paymentv1.LedgerBalanceResponse, error) {
+func (c *PaymentClient) GetLedgerBalance(ctx context.Context, req *paymentv1.GetLedgerBalanceRequest) (*paymentv1.GetLedgerBalanceResponse, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 	return c.client.GetLedgerBalance(ctx, req)
 }
 
-func (c *PaymentClient) CheckLedgerIntegrity(ctx context.Context, req *paymentv1.CheckLedgerIntegrityRequest) (*paymentv1.LedgerIntegrityResponse, error) {
+func (c *PaymentClient) CheckLedgerIntegrity(ctx context.Context, req *paymentv1.CheckLedgerIntegrityRequest) (*paymentv1.CheckLedgerIntegrityResponse, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 	return c.client.CheckLedgerIntegrity(ctx, req)

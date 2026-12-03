@@ -7,22 +7,22 @@ option go_package = "github.com/Lama189/ecommerce-platform/gen/go/payment/v1;pay
 import "google/protobuf/timestamp.proto";
 
 service PaymentService {
-  rpc GetPaymentByOrderID(GetPaymentByOrderIDRequest) returns (Payment);
-  rpc GetLedgerBalance(GetLedgerBalanceRequest) returns (LedgerBalanceResponse);
-  rpc CheckLedgerIntegrity(CheckLedgerIntegrityRequest) returns (LedgerIntegrityResponse);
+  rpc GetPaymentByOrderID(GetPaymentByOrderIDRequest) returns (GetPaymentByOrderIDResponse);
+  rpc GetLedgerBalance(GetLedgerBalanceRequest) returns (GetLedgerBalanceResponse);
+  rpc CheckLedgerIntegrity(CheckLedgerIntegrityRequest) returns (CheckLedgerIntegrityResponse);
 }
 
 enum PaymentStatus {
   PAYMENT_STATUS_UNSPECIFIED = 0;
-  COMPLETED = 1;
-  FAILED = 2;
-  REFUNDED = 3;
+  PAYMENT_STATUS_COMPLETED = 1;
+  PAYMENT_STATUS_FAILED = 2;
+  PAYMENT_STATUS_REFUNDED = 3;
 }
 
 enum LedgerAccount {
   LEDGER_ACCOUNT_UNSPECIFIED = 0;
-  GATEWAY_CLEARING = 1;
-  MERCHANT_REVENUE = 2;
+  LEDGER_ACCOUNT_GATEWAY_CLEARING = 1;
+  LEDGER_ACCOUNT_MERCHANT_REVENUE = 2;
 }
 
 message Payment {
@@ -41,17 +41,21 @@ message GetPaymentByOrderIDRequest {
   string order_id = 1;
 }
 
+message GetPaymentByOrderIDResponse {
+  Payment payment = 1;
+}
+
 message GetLedgerBalanceRequest {
   LedgerAccount account = 1;
 }
 
-message LedgerBalanceResponse {
+message GetLedgerBalanceResponse {
   LedgerAccount account = 1;
   int64 balance = 2;
 }
 
 message CheckLedgerIntegrityRequest {}
 
-message LedgerIntegrityResponse {
+message CheckLedgerIntegrityResponse {
   bool balanced = 1;
 }

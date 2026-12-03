@@ -8,10 +8,10 @@ import (
 
 type Client interface {
 	ListProducts(ctx context.Context, req *productv1.ListProductsRequest) (*productv1.ListProductsResponse, error)
-	GetProduct(ctx context.Context, req *productv1.GetProductRequest) (*productv1.Product, error)
-	CreateProduct(ctx context.Context, req *productv1.CreateProductRequest) (*productv1.Product, error)
-	UpdateProduct(ctx context.Context, req *productv1.UpdateProductRequest) (*productv1.Product, error)
-	AdjustStock(ctx context.Context, req *productv1.AdjustStockRequest) (*productv1.Product, error)
+	GetProduct(ctx context.Context, req *productv1.GetProductRequest) (*productv1.GetProductResponse, error)
+	CreateProduct(ctx context.Context, req *productv1.CreateProductRequest) (*productv1.CreateProductResponse, error)
+	UpdateProduct(ctx context.Context, req *productv1.UpdateProductRequest) (*productv1.UpdateProductResponse, error)
+	AdjustStock(ctx context.Context, req *productv1.AdjustStockRequest) (*productv1.AdjustStockResponse, error)
 }
 
 type UseCase interface {

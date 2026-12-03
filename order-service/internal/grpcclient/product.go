@@ -43,17 +43,18 @@ func (c *ProductClient) GetProduct(ctx context.Context, productID uuid.UUID) (*P
 		return nil, fmt.Errorf("get product %s: %w", productID, err)
 	}
 
-	id, err := uuid.Parse(resp.GetId())
+	p := resp.GetProduct()
+	id, err := uuid.Parse(p.GetId())
 	if err != nil {
 		return nil, fmt.Errorf("invalid product id from product-service: %w", err)
 	}
 
 	return &ProductSnapshot{
 		ID:       id,
-		Name:     resp.GetName(),
-		Price:    resp.GetPrice(),
-		Currency: resp.GetCurrency(),
-		Active:   resp.GetActive(),
+		Name:     p.GetName(),
+		Price:    p.GetPrice(),
+		Currency: p.GetCurrency(),
+		Active:   p.GetActive(),
 	}, nil
 }
 
@@ -84,7 +85,7 @@ func (c *ProductClient) ReserveStock(ctx context.Context, orderID uuid.UUID, ite
 }
 
 func (c *ProductClient) ConfirmReservation(ctx context.Context, orderID uuid.UUID) error {
-	_, err := c.client.ConfirmReservation(ctx, &productv1.OrderReference{
+	_, err := c.client.ConfirmReservation(ctx, &productv1.ConfirmReservationRequest{
 		OrderId: orderID.String(),
 	})
 	if err != nil {
@@ -94,7 +95,7 @@ func (c *ProductClient) ConfirmReservation(ctx context.Context, orderID uuid.UUI
 }
 
 func (c *ProductClient) ReleaseReservation(ctx context.Context, orderID uuid.UUID) error {
-	_, err := c.client.ReleaseReservation(ctx, &productv1.OrderReference{
+	_, err := c.client.ReleaseReservation(ctx, &productv1.ReleaseReservationRequest{
 		OrderId: orderID.String(),
 	})
 	if err != nil {

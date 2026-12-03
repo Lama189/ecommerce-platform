@@ -26,24 +26,24 @@ type PaymentStatus int32
 
 const (
 	PaymentStatus_PAYMENT_STATUS_UNSPECIFIED PaymentStatus = 0
-	PaymentStatus_COMPLETED                  PaymentStatus = 1
-	PaymentStatus_FAILED                     PaymentStatus = 2
-	PaymentStatus_REFUNDED                   PaymentStatus = 3
+	PaymentStatus_PAYMENT_STATUS_COMPLETED   PaymentStatus = 1
+	PaymentStatus_PAYMENT_STATUS_FAILED      PaymentStatus = 2
+	PaymentStatus_PAYMENT_STATUS_REFUNDED    PaymentStatus = 3
 )
 
 // Enum value maps for PaymentStatus.
 var (
 	PaymentStatus_name = map[int32]string{
 		0: "PAYMENT_STATUS_UNSPECIFIED",
-		1: "COMPLETED",
-		2: "FAILED",
-		3: "REFUNDED",
+		1: "PAYMENT_STATUS_COMPLETED",
+		2: "PAYMENT_STATUS_FAILED",
+		3: "PAYMENT_STATUS_REFUNDED",
 	}
 	PaymentStatus_value = map[string]int32{
 		"PAYMENT_STATUS_UNSPECIFIED": 0,
-		"COMPLETED":                  1,
-		"FAILED":                     2,
-		"REFUNDED":                   3,
+		"PAYMENT_STATUS_COMPLETED":   1,
+		"PAYMENT_STATUS_FAILED":      2,
+		"PAYMENT_STATUS_REFUNDED":    3,
 	}
 )
 
@@ -77,22 +77,22 @@ func (PaymentStatus) EnumDescriptor() ([]byte, []int) {
 type LedgerAccount int32
 
 const (
-	LedgerAccount_LEDGER_ACCOUNT_UNSPECIFIED LedgerAccount = 0
-	LedgerAccount_GATEWAY_CLEARING           LedgerAccount = 1
-	LedgerAccount_MERCHANT_REVENUE           LedgerAccount = 2
+	LedgerAccount_LEDGER_ACCOUNT_UNSPECIFIED      LedgerAccount = 0
+	LedgerAccount_LEDGER_ACCOUNT_GATEWAY_CLEARING LedgerAccount = 1
+	LedgerAccount_LEDGER_ACCOUNT_MERCHANT_REVENUE LedgerAccount = 2
 )
 
 // Enum value maps for LedgerAccount.
 var (
 	LedgerAccount_name = map[int32]string{
 		0: "LEDGER_ACCOUNT_UNSPECIFIED",
-		1: "GATEWAY_CLEARING",
-		2: "MERCHANT_REVENUE",
+		1: "LEDGER_ACCOUNT_GATEWAY_CLEARING",
+		2: "LEDGER_ACCOUNT_MERCHANT_REVENUE",
 	}
 	LedgerAccount_value = map[string]int32{
-		"LEDGER_ACCOUNT_UNSPECIFIED": 0,
-		"GATEWAY_CLEARING":           1,
-		"MERCHANT_REVENUE":           2,
+		"LEDGER_ACCOUNT_UNSPECIFIED":      0,
+		"LEDGER_ACCOUNT_GATEWAY_CLEARING": 1,
+		"LEDGER_ACCOUNT_MERCHANT_REVENUE": 2,
 	}
 )
 
@@ -275,6 +275,50 @@ func (x *GetPaymentByOrderIDRequest) GetOrderId() string {
 	return ""
 }
 
+type GetPaymentByOrderIDResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Payment       *Payment               `protobuf:"bytes,1,opt,name=payment,proto3" json:"payment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPaymentByOrderIDResponse) Reset() {
+	*x = GetPaymentByOrderIDResponse{}
+	mi := &file_payment_v1_payment_service_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPaymentByOrderIDResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPaymentByOrderIDResponse) ProtoMessage() {}
+
+func (x *GetPaymentByOrderIDResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_service_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPaymentByOrderIDResponse.ProtoReflect.Descriptor instead.
+func (*GetPaymentByOrderIDResponse) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *GetPaymentByOrderIDResponse) GetPayment() *Payment {
+	if x != nil {
+		return x.Payment
+	}
+	return nil
+}
+
 type GetLedgerBalanceRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Account       LedgerAccount          `protobuf:"varint,1,opt,name=account,proto3,enum=payment.v1.LedgerAccount" json:"account,omitempty"`
@@ -284,7 +328,7 @@ type GetLedgerBalanceRequest struct {
 
 func (x *GetLedgerBalanceRequest) Reset() {
 	*x = GetLedgerBalanceRequest{}
-	mi := &file_payment_v1_payment_service_proto_msgTypes[2]
+	mi := &file_payment_v1_payment_service_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -296,7 +340,7 @@ func (x *GetLedgerBalanceRequest) String() string {
 func (*GetLedgerBalanceRequest) ProtoMessage() {}
 
 func (x *GetLedgerBalanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_payment_v1_payment_service_proto_msgTypes[2]
+	mi := &file_payment_v1_payment_service_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -309,7 +353,7 @@ func (x *GetLedgerBalanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLedgerBalanceRequest.ProtoReflect.Descriptor instead.
 func (*GetLedgerBalanceRequest) Descriptor() ([]byte, []int) {
-	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{2}
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetLedgerBalanceRequest) GetAccount() LedgerAccount {
@@ -319,7 +363,7 @@ func (x *GetLedgerBalanceRequest) GetAccount() LedgerAccount {
 	return LedgerAccount_LEDGER_ACCOUNT_UNSPECIFIED
 }
 
-type LedgerBalanceResponse struct {
+type GetLedgerBalanceResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Account       LedgerAccount          `protobuf:"varint,1,opt,name=account,proto3,enum=payment.v1.LedgerAccount" json:"account,omitempty"`
 	Balance       int64                  `protobuf:"varint,2,opt,name=balance,proto3" json:"balance,omitempty"`
@@ -327,21 +371,21 @@ type LedgerBalanceResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *LedgerBalanceResponse) Reset() {
-	*x = LedgerBalanceResponse{}
-	mi := &file_payment_v1_payment_service_proto_msgTypes[3]
+func (x *GetLedgerBalanceResponse) Reset() {
+	*x = GetLedgerBalanceResponse{}
+	mi := &file_payment_v1_payment_service_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *LedgerBalanceResponse) String() string {
+func (x *GetLedgerBalanceResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*LedgerBalanceResponse) ProtoMessage() {}
+func (*GetLedgerBalanceResponse) ProtoMessage() {}
 
-func (x *LedgerBalanceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_payment_v1_payment_service_proto_msgTypes[3]
+func (x *GetLedgerBalanceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_service_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -352,19 +396,19 @@ func (x *LedgerBalanceResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use LedgerBalanceResponse.ProtoReflect.Descriptor instead.
-func (*LedgerBalanceResponse) Descriptor() ([]byte, []int) {
-	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{3}
+// Deprecated: Use GetLedgerBalanceResponse.ProtoReflect.Descriptor instead.
+func (*GetLedgerBalanceResponse) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *LedgerBalanceResponse) GetAccount() LedgerAccount {
+func (x *GetLedgerBalanceResponse) GetAccount() LedgerAccount {
 	if x != nil {
 		return x.Account
 	}
 	return LedgerAccount_LEDGER_ACCOUNT_UNSPECIFIED
 }
 
-func (x *LedgerBalanceResponse) GetBalance() int64 {
+func (x *GetLedgerBalanceResponse) GetBalance() int64 {
 	if x != nil {
 		return x.Balance
 	}
@@ -379,7 +423,7 @@ type CheckLedgerIntegrityRequest struct {
 
 func (x *CheckLedgerIntegrityRequest) Reset() {
 	*x = CheckLedgerIntegrityRequest{}
-	mi := &file_payment_v1_payment_service_proto_msgTypes[4]
+	mi := &file_payment_v1_payment_service_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -391,7 +435,7 @@ func (x *CheckLedgerIntegrityRequest) String() string {
 func (*CheckLedgerIntegrityRequest) ProtoMessage() {}
 
 func (x *CheckLedgerIntegrityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_payment_v1_payment_service_proto_msgTypes[4]
+	mi := &file_payment_v1_payment_service_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -404,31 +448,31 @@ func (x *CheckLedgerIntegrityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckLedgerIntegrityRequest.ProtoReflect.Descriptor instead.
 func (*CheckLedgerIntegrityRequest) Descriptor() ([]byte, []int) {
-	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{4}
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{5}
 }
 
-type LedgerIntegrityResponse struct {
+type CheckLedgerIntegrityResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Balanced      bool                   `protobuf:"varint,1,opt,name=balanced,proto3" json:"balanced,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *LedgerIntegrityResponse) Reset() {
-	*x = LedgerIntegrityResponse{}
-	mi := &file_payment_v1_payment_service_proto_msgTypes[5]
+func (x *CheckLedgerIntegrityResponse) Reset() {
+	*x = CheckLedgerIntegrityResponse{}
+	mi := &file_payment_v1_payment_service_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *LedgerIntegrityResponse) String() string {
+func (x *CheckLedgerIntegrityResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*LedgerIntegrityResponse) ProtoMessage() {}
+func (*CheckLedgerIntegrityResponse) ProtoMessage() {}
 
-func (x *LedgerIntegrityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_payment_v1_payment_service_proto_msgTypes[5]
+func (x *CheckLedgerIntegrityResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_service_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -439,12 +483,12 @@ func (x *LedgerIntegrityResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use LedgerIntegrityResponse.ProtoReflect.Descriptor instead.
-func (*LedgerIntegrityResponse) Descriptor() ([]byte, []int) {
-	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{5}
+// Deprecated: Use CheckLedgerIntegrityResponse.ProtoReflect.Descriptor instead.
+func (*CheckLedgerIntegrityResponse) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *LedgerIntegrityResponse) GetBalanced() bool {
+func (x *CheckLedgerIntegrityResponse) GetBalanced() bool {
 	if x != nil {
 		return x.Balanced
 	}
@@ -470,29 +514,30 @@ const file_payment_v1_payment_service_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"7\n" +
 	"\x1aGetPaymentByOrderIDRequest\x12\x19\n" +
-	"\border_id\x18\x01 \x01(\tR\aorderId\"N\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\"L\n" +
+	"\x1bGetPaymentByOrderIDResponse\x12-\n" +
+	"\apayment\x18\x01 \x01(\v2\x13.payment.v1.PaymentR\apayment\"N\n" +
 	"\x17GetLedgerBalanceRequest\x123\n" +
-	"\aaccount\x18\x01 \x01(\x0e2\x19.payment.v1.LedgerAccountR\aaccount\"f\n" +
-	"\x15LedgerBalanceResponse\x123\n" +
+	"\aaccount\x18\x01 \x01(\x0e2\x19.payment.v1.LedgerAccountR\aaccount\"i\n" +
+	"\x18GetLedgerBalanceResponse\x123\n" +
 	"\aaccount\x18\x01 \x01(\x0e2\x19.payment.v1.LedgerAccountR\aaccount\x12\x18\n" +
 	"\abalance\x18\x02 \x01(\x03R\abalance\"\x1d\n" +
-	"\x1bCheckLedgerIntegrityRequest\"5\n" +
-	"\x17LedgerIntegrityResponse\x12\x1a\n" +
-	"\bbalanced\x18\x01 \x01(\bR\bbalanced*X\n" +
+	"\x1bCheckLedgerIntegrityRequest\":\n" +
+	"\x1cCheckLedgerIntegrityResponse\x12\x1a\n" +
+	"\bbalanced\x18\x01 \x01(\bR\bbalanced*\x85\x01\n" +
 	"\rPaymentStatus\x12\x1e\n" +
-	"\x1aPAYMENT_STATUS_UNSPECIFIED\x10\x00\x12\r\n" +
-	"\tCOMPLETED\x10\x01\x12\n" +
-	"\n" +
-	"\x06FAILED\x10\x02\x12\f\n" +
-	"\bREFUNDED\x10\x03*[\n" +
+	"\x1aPAYMENT_STATUS_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18PAYMENT_STATUS_COMPLETED\x10\x01\x12\x19\n" +
+	"\x15PAYMENT_STATUS_FAILED\x10\x02\x12\x1b\n" +
+	"\x17PAYMENT_STATUS_REFUNDED\x10\x03*y\n" +
 	"\rLedgerAccount\x12\x1e\n" +
-	"\x1aLEDGER_ACCOUNT_UNSPECIFIED\x10\x00\x12\x14\n" +
-	"\x10GATEWAY_CLEARING\x10\x01\x12\x14\n" +
-	"\x10MERCHANT_REVENUE\x10\x022\xa6\x02\n" +
-	"\x0ePaymentService\x12R\n" +
-	"\x13GetPaymentByOrderID\x12&.payment.v1.GetPaymentByOrderIDRequest\x1a\x13.payment.v1.Payment\x12Z\n" +
-	"\x10GetLedgerBalance\x12#.payment.v1.GetLedgerBalanceRequest\x1a!.payment.v1.LedgerBalanceResponse\x12d\n" +
-	"\x14CheckLedgerIntegrity\x12'.payment.v1.CheckLedgerIntegrityRequest\x1a#.payment.v1.LedgerIntegrityResponseBCZAgithub.com/Lama189/ecommerce-platform/gen/go/payment/v1;paymentv1b\x06proto3"
+	"\x1aLEDGER_ACCOUNT_UNSPECIFIED\x10\x00\x12#\n" +
+	"\x1fLEDGER_ACCOUNT_GATEWAY_CLEARING\x10\x01\x12#\n" +
+	"\x1fLEDGER_ACCOUNT_MERCHANT_REVENUE\x10\x022\xc2\x02\n" +
+	"\x0ePaymentService\x12f\n" +
+	"\x13GetPaymentByOrderID\x12&.payment.v1.GetPaymentByOrderIDRequest\x1a'.payment.v1.GetPaymentByOrderIDResponse\x12]\n" +
+	"\x10GetLedgerBalance\x12#.payment.v1.GetLedgerBalanceRequest\x1a$.payment.v1.GetLedgerBalanceResponse\x12i\n" +
+	"\x14CheckLedgerIntegrity\x12'.payment.v1.CheckLedgerIntegrityRequest\x1a(.payment.v1.CheckLedgerIntegrityResponseBCZAgithub.com/Lama189/ecommerce-platform/gen/go/payment/v1;paymentv1b\x06proto3"
 
 var (
 	file_payment_v1_payment_service_proto_rawDescOnce sync.Once
@@ -507,35 +552,37 @@ func file_payment_v1_payment_service_proto_rawDescGZIP() []byte {
 }
 
 var file_payment_v1_payment_service_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_payment_v1_payment_service_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_payment_v1_payment_service_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_payment_v1_payment_service_proto_goTypes = []any{
-	(PaymentStatus)(0),                  // 0: payment.v1.PaymentStatus
-	(LedgerAccount)(0),                  // 1: payment.v1.LedgerAccount
-	(*Payment)(nil),                     // 2: payment.v1.Payment
-	(*GetPaymentByOrderIDRequest)(nil),  // 3: payment.v1.GetPaymentByOrderIDRequest
-	(*GetLedgerBalanceRequest)(nil),     // 4: payment.v1.GetLedgerBalanceRequest
-	(*LedgerBalanceResponse)(nil),       // 5: payment.v1.LedgerBalanceResponse
-	(*CheckLedgerIntegrityRequest)(nil), // 6: payment.v1.CheckLedgerIntegrityRequest
-	(*LedgerIntegrityResponse)(nil),     // 7: payment.v1.LedgerIntegrityResponse
-	(*timestamppb.Timestamp)(nil),       // 8: google.protobuf.Timestamp
+	(PaymentStatus)(0),                   // 0: payment.v1.PaymentStatus
+	(LedgerAccount)(0),                   // 1: payment.v1.LedgerAccount
+	(*Payment)(nil),                      // 2: payment.v1.Payment
+	(*GetPaymentByOrderIDRequest)(nil),   // 3: payment.v1.GetPaymentByOrderIDRequest
+	(*GetPaymentByOrderIDResponse)(nil),  // 4: payment.v1.GetPaymentByOrderIDResponse
+	(*GetLedgerBalanceRequest)(nil),      // 5: payment.v1.GetLedgerBalanceRequest
+	(*GetLedgerBalanceResponse)(nil),     // 6: payment.v1.GetLedgerBalanceResponse
+	(*CheckLedgerIntegrityRequest)(nil),  // 7: payment.v1.CheckLedgerIntegrityRequest
+	(*CheckLedgerIntegrityResponse)(nil), // 8: payment.v1.CheckLedgerIntegrityResponse
+	(*timestamppb.Timestamp)(nil),        // 9: google.protobuf.Timestamp
 }
 var file_payment_v1_payment_service_proto_depIdxs = []int32{
 	0, // 0: payment.v1.Payment.status:type_name -> payment.v1.PaymentStatus
-	8, // 1: payment.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
-	8, // 2: payment.v1.Payment.updated_at:type_name -> google.protobuf.Timestamp
-	1, // 3: payment.v1.GetLedgerBalanceRequest.account:type_name -> payment.v1.LedgerAccount
-	1, // 4: payment.v1.LedgerBalanceResponse.account:type_name -> payment.v1.LedgerAccount
-	3, // 5: payment.v1.PaymentService.GetPaymentByOrderID:input_type -> payment.v1.GetPaymentByOrderIDRequest
-	4, // 6: payment.v1.PaymentService.GetLedgerBalance:input_type -> payment.v1.GetLedgerBalanceRequest
-	6, // 7: payment.v1.PaymentService.CheckLedgerIntegrity:input_type -> payment.v1.CheckLedgerIntegrityRequest
-	2, // 8: payment.v1.PaymentService.GetPaymentByOrderID:output_type -> payment.v1.Payment
-	5, // 9: payment.v1.PaymentService.GetLedgerBalance:output_type -> payment.v1.LedgerBalanceResponse
-	7, // 10: payment.v1.PaymentService.CheckLedgerIntegrity:output_type -> payment.v1.LedgerIntegrityResponse
-	8, // [8:11] is the sub-list for method output_type
-	5, // [5:8] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	9, // 1: payment.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
+	9, // 2: payment.v1.Payment.updated_at:type_name -> google.protobuf.Timestamp
+	2, // 3: payment.v1.GetPaymentByOrderIDResponse.payment:type_name -> payment.v1.Payment
+	1, // 4: payment.v1.GetLedgerBalanceRequest.account:type_name -> payment.v1.LedgerAccount
+	1, // 5: payment.v1.GetLedgerBalanceResponse.account:type_name -> payment.v1.LedgerAccount
+	3, // 6: payment.v1.PaymentService.GetPaymentByOrderID:input_type -> payment.v1.GetPaymentByOrderIDRequest
+	5, // 7: payment.v1.PaymentService.GetLedgerBalance:input_type -> payment.v1.GetLedgerBalanceRequest
+	7, // 8: payment.v1.PaymentService.CheckLedgerIntegrity:input_type -> payment.v1.CheckLedgerIntegrityRequest
+	4, // 9: payment.v1.PaymentService.GetPaymentByOrderID:output_type -> payment.v1.GetPaymentByOrderIDResponse
+	6, // 10: payment.v1.PaymentService.GetLedgerBalance:output_type -> payment.v1.GetLedgerBalanceResponse
+	8, // 11: payment.v1.PaymentService.CheckLedgerIntegrity:output_type -> payment.v1.CheckLedgerIntegrityResponse
+	9, // [9:12] is the sub-list for method output_type
+	6, // [6:9] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_payment_v1_payment_service_proto_init() }
@@ -549,7 +596,7 @@ func file_payment_v1_payment_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_payment_v1_payment_service_proto_rawDesc), len(file_payment_v1_payment_service_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

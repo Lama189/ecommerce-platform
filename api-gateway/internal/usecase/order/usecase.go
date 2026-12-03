@@ -23,25 +23,25 @@ func (u *useCase) CreateOrder(ctx context.Context, userID int64, items []OrderIt
 		})
 	}
 
-	o, err := u.client.CreateOrder(ctx, &orderv1.CreateOrderRequest{
+	resp, err := u.client.CreateOrder(ctx, &orderv1.CreateOrderRequest{
 		UserId: userID,
 		Items:  protoItems,
 	})
 	if err != nil {
 		return nil, err
 	}
-	return toOrderDTO(o), nil
+	return toOrderDTO(resp.GetOrder()), nil
 }
 
 func (u *useCase) GetOrder(ctx context.Context, id string, userID int64) (*OrderDTO, error) {
-	o, err := u.client.GetOrder(ctx, &orderv1.GetOrderRequest{
+	resp, err := u.client.GetOrder(ctx, &orderv1.GetOrderRequest{
 		Id:     id,
 		UserId: userID,
 	})
 	if err != nil {
 		return nil, err
 	}
-	return toOrderDTO(o), nil
+	return toOrderDTO(resp.GetOrder()), nil
 }
 
 func (u *useCase) ListOrders(ctx context.Context, userID int64, page, size int32) (*OrderPageDTO, error) {

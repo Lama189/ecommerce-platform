@@ -29,25 +29,25 @@ func (c *ProductClient) ListProducts(ctx context.Context, req *productv1.ListPro
 	return c.client.ListProducts(ctx, req)
 }
 
-func (c *ProductClient) GetProduct(ctx context.Context, req *productv1.GetProductRequest) (*productv1.Product, error) {
+func (c *ProductClient) GetProduct(ctx context.Context, req *productv1.GetProductRequest) (*productv1.GetProductResponse, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 	return c.client.GetProduct(ctx, req)
 }
 
-func (c *ProductClient) CreateProduct(ctx context.Context, req *productv1.CreateProductRequest) (*productv1.Product, error) {
+func (c *ProductClient) CreateProduct(ctx context.Context, req *productv1.CreateProductRequest) (*productv1.CreateProductResponse, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 	return c.client.CreateProduct(ctx, req)
 }
 
-func (c *ProductClient) UpdateProduct(ctx context.Context, req *productv1.UpdateProductRequest) (*productv1.Product, error) {
+func (c *ProductClient) UpdateProduct(ctx context.Context, req *productv1.UpdateProductRequest) (*productv1.UpdateProductResponse, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 	return c.client.UpdateProduct(ctx, req)
 }
 
-func (c *ProductClient) AdjustStock(ctx context.Context, req *productv1.AdjustStockRequest) (*productv1.Product, error) {
+func (c *ProductClient) AdjustStock(ctx context.Context, req *productv1.AdjustStockRequest) (*productv1.AdjustStockResponse, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 	return c.client.AdjustStock(ctx, req)

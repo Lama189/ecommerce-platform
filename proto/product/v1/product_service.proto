@@ -8,13 +8,13 @@ import "google/protobuf/timestamp.proto";
 
 service ProductService {
   rpc ListProducts(ListProductsRequest) returns (ListProductsResponse);
-  rpc GetProduct(GetProductRequest) returns (Product);
-  rpc CreateProduct(CreateProductRequest) returns (Product);
-  rpc UpdateProduct(UpdateProductRequest) returns (Product);
-  rpc AdjustStock(AdjustStockRequest) returns (Product);
-  rpc ReserveStock(ReserveStockRequest) returns (ReservationResponse);
-  rpc ConfirmReservation(OrderReference) returns (ReservationResponse);
-  rpc ReleaseReservation(OrderReference) returns (ReservationResponse);
+  rpc GetProduct(GetProductRequest) returns (GetProductResponse);
+  rpc CreateProduct(CreateProductRequest) returns (CreateProductResponse);
+  rpc UpdateProduct(UpdateProductRequest) returns (UpdateProductResponse);
+  rpc AdjustStock(AdjustStockRequest) returns (AdjustStockResponse);
+  rpc ReserveStock(ReserveStockRequest) returns (ReserveStockResponse);
+  rpc ConfirmReservation(ConfirmReservationRequest) returns (ConfirmReservationResponse);
+  rpc ReleaseReservation(ReleaseReservationRequest) returns (ReleaseReservationResponse);
 }
 
 message Product {
@@ -47,6 +47,10 @@ message GetProductRequest {
   string id = 1;
 }
 
+message GetProductResponse {
+  Product product = 1;
+}
+
 message CreateProductRequest {
   string sku = 1;
   string name = 2;
@@ -54,6 +58,10 @@ message CreateProductRequest {
   int64 price = 4;
   string currency = 5;
   int32 stock_quantity = 6;
+}
+
+message CreateProductResponse {
+  Product product = 1;
 }
 
 message UpdateProductRequest {
@@ -66,13 +74,17 @@ message UpdateProductRequest {
   optional bool active = 7;
 }
 
+message UpdateProductResponse {
+  Product product = 1;
+}
+
 message AdjustStockRequest {
   string id = 1;
   int32 delta = 2;
 }
 
-message OrderReference {
-  string order_id = 1;
+message AdjustStockResponse {
+  Product product = 1;
 }
 
 message ReserveStockRequest {
@@ -85,7 +97,25 @@ message ReservationItem {
   int32 quantity = 2;
 }
 
-message ReservationResponse {
+message ReserveStockResponse {
+  string order_id = 1;
+  repeated ReservationLine items = 2;
+}
+
+message ConfirmReservationRequest {
+  string order_id = 1;
+}
+
+message ConfirmReservationResponse {
+  string order_id = 1;
+  repeated ReservationLine items = 2;
+}
+
+message ReleaseReservationRequest {
+  string order_id = 1;
+}
+
+message ReleaseReservationResponse {
   string order_id = 1;
   repeated ReservationLine items = 2;
 }
@@ -98,7 +128,7 @@ message ReservationLine {
 
 enum ReservationStatus {
   RESERVATION_STATUS_UNSPECIFIED = 0;
-  RESERVED = 1;
-  CONFIRMED = 2;
-  RELEASED = 3;
+  RESERVATION_STATUS_RESERVED = 1;
+  RESERVATION_STATUS_CONFIRMED = 2;
+  RESERVATION_STATUS_RELEASED = 3;
 }

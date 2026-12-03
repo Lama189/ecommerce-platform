@@ -27,7 +27,7 @@ func (h *PaymentHandler) GetByOrderID(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *PaymentHandler) GetGatewayClearingBalance(w http.ResponseWriter, r *http.Request) {
-	resp, err := h.uc.GetLedgerBalance(r.Context(), paymentv1.LedgerAccount_GATEWAY_CLEARING)
+	resp, err := h.uc.GetLedgerBalance(r.Context(), paymentv1.LedgerAccount_LEDGER_ACCOUNT_GATEWAY_CLEARING)
 	if err != nil {
 		HandleGRPCError(w, err)
 		return
@@ -36,7 +36,7 @@ func (h *PaymentHandler) GetGatewayClearingBalance(w http.ResponseWriter, r *htt
 }
 
 func (h *PaymentHandler) GetMerchantRevenueBalance(w http.ResponseWriter, r *http.Request) {
-	resp, err := h.uc.GetLedgerBalance(r.Context(), paymentv1.LedgerAccount_MERCHANT_REVENUE)
+	resp, err := h.uc.GetLedgerBalance(r.Context(), paymentv1.LedgerAccount_LEDGER_ACCOUNT_MERCHANT_REVENUE)
 	if err != nil {
 		HandleGRPCError(w, err)
 		return
