@@ -1,0 +1,141 @@
+package order
+
+import (
+	"context"
+	"log/slog"
+
+	"github.com/Lama189/ecommerce-platform/order-service/internal/domain"
+	"github.com/Lama189/ecommerce-platform/order-service/internal/grpcclient"
+	"github.com/Lama189/ecommerce-platform/order-service/internal/service/saga"
+	"github.com/Lama189/ecommerce-platform/order-service/internal/uow"
+	"github.com/google/uuid"
+	"golang.org/x/sync/errgroup"
+)
+
+const (
+	defaultPageSize = 20
+	maxPageSize     = 100
+)
+
+type service struct {
+	uowManager uow.Manager
+	repo       uow.OrderRepository
+	products   ProductReader
+	saga       saga.Orchestrator
+	logger     *slog.Logger
+}
+
+func NewService(
+	uowManager uow.Manager,
+	repo uow.OrderRepository,
+	products ProductReader,
+	sagaOrch saga.Orchestrator,
+	logger *slog.Logger,
+) Service {
+	if logger == nil {
+		logger = slog.Default()
+	}
+	return &service{
+		uowManager: uowManager,
+		repo:       repo,
+		products:   products,
+		saga:       sagaOrch,
+		logger:     logger,
+	}
+}
+
+func (s *service) CreateOrder(ctx context.Context, userID int64, items []CreateOrderItem) (*domain.Order, error) {
+	if len(items) == 0 {
+		return nil, domain.ErrEmptyOrderItems
+	}
+	for _, it := range items {
+		if it.Quantity <= 0 {
+			return nil, domain.ErrInvalidQuantity
+		}
+	}
+
+	snapshots := make([]*grpcclient.ProductSnapshot, len(items))
+	g, gCtx := errgroup.WithContext(ctx)
+	for i, it := range items {
+		idx := i
+		pid := it.ProductID
+		g.Go(func() error {
+			snap, err := s.products.GetProduct(gCtx, pid)
+			if err != nil {
+				return err
+			}
+			if !snap.Active {
+				return domain.ErrProductUnavailable
+			}
+			snapshots[idx] = snap
+			return nil
+		})
+	}
+	if err := g.Wait(); err != nil {
+		return nil, err
+	}
+
+	currency := snapshots[0].Currency
+	var totalAmount int64
+	orderItems := make([]domain.OrderItem, 0, len(items))
+	for i, snap := range snapshots {
+		if snap.Currency != currency {
+			return nil, domain.ErrMixedCurrencies
+		}
+		qty := items[i].Quantity
+		totalAmount += snap.Price * int64(qty)
+		orderItems = append(orderItems, domain.OrderItem{
+			ProductID:   snap.ID,
+			ProductName: snap.Name,
+			Quantity:    qty,
+			UnitPrice:   snap.Price,
+		})
+	}
+
+	order := &domain.Order{
+		UserID:      userID,
+		Status:      domain.OrderStatusCreated,
+		TotalAmount: totalAmount,
+		Currency:    currency,
+		Items:       orderItems,
+	}
+
+	if err := s.uowManager.Do(ctx, func(u uow.UnitOfWork) error {
+		return u.Orders().Create(ctx, order)
+	}); err != nil {
+		return nil, err
+	}
+
+	return s.saga.Start(ctx, order)
+}
+
+func (s *service) GetOrder(ctx context.Context, id uuid.UUID, userID int64) (*domain.Order, error) {
+	return s.repo.GetByIDAndUserID(ctx, id, userID)
+}
+
+func (s *service) ListOrders(ctx context.Context, userID int64, page, size int) (*OrderPageResponse, error) {
+	if page < 0 {
+		page = 0
+	}
+	if size <= 0 {
+		size = defaultPageSize
+	}
+	if size > maxPageSize {
+		size = maxPageSize
+	}
+
+	offset := page * size
+	orders, total, err := s.repo.ListByUserID(ctx, userID, size, offset)
+	if err != nil {
+		return nil, err
+	}
+
+	totalPages := int((total + int64(size) - 1) / int64(size))
+	return &OrderPageResponse{
+		Orders:        orders,
+		Page:          page,
+		Size:          size,
+		TotalElements: total,
+		TotalPages:    totalPages,
+	}, nil
+}
