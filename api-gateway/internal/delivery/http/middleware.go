@@ -2,10 +2,14 @@ package http
 
 import (
 	"errors"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/Lama189/ecommerce-platform/api-gateway/internal/infrastructure/jwt"
+	"github.com/Lama189/ecommerce-platform/api-gateway/internal/infrastructure/ratelimit"
 	"github.com/Lama189/ecommerce-platform/api-gateway/pkg/contextutil"
 	pkglogger "github.com/Lama189/ecommerce-platform/pkg/logger"
 	"github.com/go-chi/chi/v5/middleware"
@@ -75,6 +79,37 @@ func RequireRoles(allowed ...string) func(http.Handler) http.Handler {
 			}
 
 			SendError(w, http.StatusForbidden, "insufficient permissions")
+		})
+	}
+}
+
+func RateLimitMiddleware(limiter ratelimit.Limiter, prefix string, limit int, window time.Duration, log *slog.Logger) func(http.Handler) http.Handler {
+	if log == nil {
+		log = slog.Default()
+	}
+	return func(next http.Handler) http.Handler {
+		if limiter == nil || limit <= 0 {
+			return next
+		}
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			subject := r.RemoteAddr
+			if uid, ok := contextutil.UserIDFromContext(r.Context()); ok {
+				subject = fmt.Sprintf("user:%d", uid)
+			}
+			key := fmt.Sprintf("rl:%s:%s", prefix, subject)
+
+			allowed, err := limiter.Allow(r.Context(), key, limit, window)
+			if err != nil {
+				log.WarnContext(r.Context(), "rate limiter error, failing open", slog.Any("error", err))
+				next.ServeHTTP(w, r)
+				return
+			}
+			if !allowed {
+				SendError(w, http.StatusTooManyRequests, "rate limit exceeded")
+				return
+			}
+
+			next.ServeHTTP(w, r)
 		})
 	}
 }

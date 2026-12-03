@@ -8,16 +8,24 @@ import (
 	"time"
 
 	"github.com/Lama189/ecommerce-platform/api-gateway/internal/infrastructure/jwt"
+	"github.com/Lama189/ecommerce-platform/api-gateway/internal/infrastructure/ratelimit"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
+
+type RateLimitConfig struct {
+	Limiter ratelimit.Limiter
+	AuthRPS int
+	APIRPS  int
+}
 
 func NewRouter(
 	productHandler *ProductHandler,
 	orderHandler *OrderHandler,
 	paymentHandler *PaymentHandler,
 	tokenValidator jwt.TokenValidator,
+	rateLimit RateLimitConfig,
 	userServiceURL string,
 	log *slog.Logger,
 ) *chi.Mux {
@@ -41,13 +49,20 @@ func NewRouter(
 	if userServiceURL != "" {
 		if target, err := url.Parse(userServiceURL); err == nil {
 			proxy := httputil.NewSingleHostReverseProxy(target)
-			r.Handle("/api/v1/auth/*", proxy)
-			r.Handle("/api/v1/users", proxy)
-			r.Handle("/api/v1/users/*", proxy)
+			r.Group(func(r chi.Router) {
+				r.Use(RateLimitMiddleware(rateLimit.Limiter, "auth", rateLimit.AuthRPS, time.Second, log))
+				r.Handle("/api/v1/auth/*", proxy)
+			})
+			r.Group(func(r chi.Router) {
+				r.Use(RateLimitMiddleware(rateLimit.Limiter, "api", rateLimit.APIRPS, time.Second, log))
+				r.Handle("/api/v1/users", proxy)
+				r.Handle("/api/v1/users/*", proxy)
+			})
 		}
 	}
 
 	r.Route("/api/v1", func(r chi.Router) {
+		r.Use(RateLimitMiddleware(rateLimit.Limiter, "api", rateLimit.APIRPS, time.Second, log))
 		r.Route("/products", func(r chi.Router) {
 			r.Get("/", productHandler.ListProducts)
 			r.Get("/{id}", productHandler.GetProduct)

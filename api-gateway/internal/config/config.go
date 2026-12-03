@@ -15,7 +15,16 @@ type Config struct {
 	Log      LogConfig
 	Tracing  TracingConfig
 	JWT      JWTConfig
+	Redis    RedisConfig
 	Services ServicesConfig
+}
+
+type RedisConfig struct {
+	Enabled  bool   `env:"REDIS_ENABLED" env-default:"false"`
+	Addr     string `env:"REDIS_ADDR" env-default:"redis:6379"`
+	Password string `env:"REDIS_PASSWORD" env-default:""`
+	AuthRPS  int    `env:"RATE_LIMIT_AUTH_RPS" env-default:"5"`
+	APIRPS   int    `env:"RATE_LIMIT_API_RPS" env-default:"20"`
 }
 
 type HTTPConfig struct {

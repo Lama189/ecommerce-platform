@@ -43,6 +43,10 @@ spec:
               value: "payment-service:50052"
             - name: ORDER_SERVICE_GRPC_ADDR
               value: "order-service:50053"
+            - name: REDIS_ENABLED
+              value: "true"
+            - name: REDIS_ADDR
+              value: "redis:6379"
           resources:
             requests: { memory: "64Mi", cpu: "50m" }
             limits: { memory: "128Mi", cpu: "250m" }

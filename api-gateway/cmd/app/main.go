@@ -14,11 +14,13 @@ import (
 	deliveryHTTP "github.com/Lama189/ecommerce-platform/api-gateway/internal/delivery/http"
 	"github.com/Lama189/ecommerce-platform/api-gateway/internal/grpcclient"
 	"github.com/Lama189/ecommerce-platform/api-gateway/internal/infrastructure/jwt"
+	"github.com/Lama189/ecommerce-platform/api-gateway/internal/infrastructure/ratelimit"
 	"github.com/Lama189/ecommerce-platform/api-gateway/internal/usecase/order"
 	"github.com/Lama189/ecommerce-platform/api-gateway/internal/usecase/payment"
 	"github.com/Lama189/ecommerce-platform/api-gateway/internal/usecase/product"
 	pkglogger "github.com/Lama189/ecommerce-platform/pkg/logger"
 	"github.com/Lama189/ecommerce-platform/pkg/tracing"
+	"github.com/redis/go-redis/v9"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
@@ -71,12 +73,27 @@ func main() {
 	orderHandler := deliveryHTTP.NewOrderHandler(orderUC)
 	paymentHandler := deliveryHTTP.NewPaymentHandler(paymentUC)
 
+	var limiter ratelimit.Limiter
+	if cfg.Redis.Enabled {
+		rdb := redis.NewClient(&redis.Options{
+			Addr:     cfg.Redis.Addr,
+			Password: cfg.Redis.Password,
+		})
+		defer rdb.Close()
+		limiter = ratelimit.NewRedisLimiter(rdb)
+	}
+
 	jwtValidator := jwt.NewJWKSValidator(cfg.JWT.JWKSURL, cfg.JWT.CacheTTL)
 	router := deliveryHTTP.NewRouter(
 		productHandler,
 		orderHandler,
 		paymentHandler,
 		jwtValidator,
+		deliveryHTTP.RateLimitConfig{
+			Limiter: limiter,
+			AuthRPS: cfg.Redis.AuthRPS,
+			APIRPS:  cfg.Redis.APIRPS,
+		},
 		cfg.Services.UserHTTPURL,
 		logger,
 	)

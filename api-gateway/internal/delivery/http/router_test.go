@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/Lama189/ecommerce-platform/api-gateway/internal/infrastructure/jwt"
 	"github.com/Lama189/ecommerce-platform/api-gateway/internal/usecase/order"
@@ -71,12 +72,52 @@ func (s *stubPaymentUC) CheckLedgerIntegrity(context.Context) (*payment.LedgerIn
 	return &payment.LedgerIntegrityDTO{Balanced: true}, nil
 }
 
+type stubLimiter struct {
+	remaining int
+}
+
+func (s *stubLimiter) Allow(context.Context, string, int, time.Duration) (bool, error) {
+	if s.remaining <= 0 {
+		return false, nil
+	}
+	s.remaining--
+	return true, nil
+}
+
+func TestRateLimitMiddleware(t *testing.T) {
+	limiter := &stubLimiter{remaining: 1}
+	router := NewRouter(
+		NewProductHandler(&stubProductUC{}),
+		NewOrderHandler(&stubOrderUC{}),
+		NewPaymentHandler(&stubPaymentUC{}),
+		&stubValidator{},
+		RateLimitConfig{Limiter: limiter, AuthRPS: 1, APIRPS: 1},
+		"",
+		slog.New(slog.NewTextHandler(io.Discard, nil)),
+	)
+
+	req1 := httptest.NewRequest(http.MethodGet, "/api/v1/products", nil)
+	rec1 := httptest.NewRecorder()
+	router.ServeHTTP(rec1, req1)
+	if rec1.Code != http.StatusOK {
+		t.Fatalf("first request: got %d, want 200", rec1.Code)
+	}
+
+	req2 := httptest.NewRequest(http.MethodGet, "/api/v1/products", nil)
+	rec2 := httptest.NewRecorder()
+	router.ServeHTTP(rec2, req2)
+	if rec2.Code != http.StatusTooManyRequests {
+		t.Fatalf("second request: got %d, want 429", rec2.Code)
+	}
+}
+
 func TestGatewayRouter_RBACAndRoutes(t *testing.T) {
 	router := NewRouter(
 		NewProductHandler(&stubProductUC{}),
 		NewOrderHandler(&stubOrderUC{}),
 		NewPaymentHandler(&stubPaymentUC{}),
 		&stubValidator{},
+		RateLimitConfig{},
 		"",
 		slog.New(slog.NewTextHandler(io.Discard, nil)),
 	)
