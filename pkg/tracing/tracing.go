@@ -53,3 +53,39 @@ func Init(ctx context.Context, cfg Config) (func(context.Context) error, error) 
 
 	return tp.Shutdown, nil
 }
+
+type amqpHeaderCarrier map[string]any
+
+func (c amqpHeaderCarrier) Get(key string) string {
+	if v, ok := c[key].(string); ok {
+		return v
+	}
+	return ""
+}
+
+func (c amqpHeaderCarrier) Set(key, value string) {
+	c[key] = value
+}
+
+func (c amqpHeaderCarrier) Keys() []string {
+	keys := make([]string, 0, len(c))
+	for k := range c {
+		keys = append(keys, k)
+	}
+	return keys
+}
+
+func InjectAMQPHeaders(ctx context.Context, headers map[string]any) map[string]any {
+	if headers == nil {
+		headers = make(map[string]any)
+	}
+	otel.GetTextMapPropagator().Inject(ctx, amqpHeaderCarrier(headers))
+	return headers
+}
+
+func ExtractAMQPHeaders(ctx context.Context, headers map[string]any) context.Context {
+	if len(headers) == 0 {
+		return ctx
+	}
+	return otel.GetTextMapPropagator().Extract(ctx, amqpHeaderCarrier(headers))
+}

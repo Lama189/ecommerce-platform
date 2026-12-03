@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package payment.v1;
+
+option go_package = "github.com/Lama189/ecommerce-platform/gen/go/payment/v1;paymentv1";
+
+import "google/protobuf/timestamp.proto";
+
+service PaymentService {
+  rpc GetPaymentByOrderID(GetPaymentByOrderIDRequest) returns (Payment);
+  rpc GetLedgerBalance(GetLedgerBalanceRequest) returns (LedgerBalanceResponse);
+  rpc CheckLedgerIntegrity(CheckLedgerIntegrityRequest) returns (LedgerIntegrityResponse);
+}
+
+enum PaymentStatus {
+  PAYMENT_STATUS_UNSPECIFIED = 0;
+  COMPLETED = 1;
+  FAILED = 2;
+  REFUNDED = 3;
+}
+
+enum LedgerAccount {
+  LEDGER_ACCOUNT_UNSPECIFIED = 0;
+  GATEWAY_CLEARING = 1;
+  MERCHANT_REVENUE = 2;
+}
+
+message Payment {
+  string id = 1;
+  string order_id = 2;
+  int64 amount = 3;
+  string currency = 4;
+  PaymentStatus status = 5;
+  string provider_reference = 6;
+  string failure_reason = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message GetPaymentByOrderIDRequest {
+  string order_id = 1;
+}
+
+message GetLedgerBalanceRequest {
+  LedgerAccount account = 1;
+}
+
+message LedgerBalanceResponse {
+  LedgerAccount account = 1;
+  int64 balance = 2;
+}
+
+message CheckLedgerIntegrityRequest {}
+
+message LedgerIntegrityResponse {
+  bool balanced = 1;
+}
