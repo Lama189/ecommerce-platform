@@ -39,6 +39,12 @@ spec:
               valueFrom: { secretKeyRef: { name: rabbitmq-credentials, key: RABBITMQ_PASSWORD } }
             - name: RABBITMQ_URL
               value: "amqp://$(RMQ_USER):$(RMQ_PASS)@rabbitmq:5672/"
+            - name: OTEL_ENABLED
+              value: "true"
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "tempo:4317"
+            - name: OTEL_SAMPLE_RATE
+              value: "1.0"
           resources:
             requests: { memory: "32Mi", cpu: "25m" }
             limits: { memory: "64Mi", cpu: "100m" }

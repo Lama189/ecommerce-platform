@@ -131,8 +131,9 @@ func (r *OutboxRelay) processBatch(ctx context.Context, ch *amqp.Channel) {
 	}
 
 	for _, ev := range events {
-		if err := r.publishEvent(ctx, ch, ev); err != nil {
-			r.logger.Warn("failed to publish outbox event", slog.String("event_id", ev.ID.String()), slog.Any("error", err))
+		parentCtx := tracing.UnmarshalTraceContext(ctx, ev.TraceContext)
+		if err := r.publishEvent(parentCtx, ch, ev); err != nil {
+			r.logger.WarnContext(parentCtx, "failed to publish outbox event", slog.String("event_id", ev.ID.String()), slog.Any("error", err))
 			_ = r.outboxRepo.MarkFailed(ctx, ev.ID, err.Error(), r.cfg.MaxRetries)
 			continue
 		}
@@ -141,7 +142,7 @@ func (r *OutboxRelay) processBatch(ctx context.Context, ch *amqp.Channel) {
 }
 
 func (r *OutboxRelay) publishEvent(ctx context.Context, ch *amqp.Channel, ev *domain.Event) error {
-	ctx, span := otel.Tracer("order-service").Start(ctx, "amqp.publish "+string(ev.EventType))
+	pubCtx, span := otel.Tracer("order-service").Start(ctx, "amqp.publish "+string(ev.EventType))
 	defer span.End()
 
 	exchange := OrderEventsExchange
@@ -149,8 +150,8 @@ func (r *OutboxRelay) publishEvent(ctx context.Context, ch *amqp.Channel, ev *do
 		exchange = OrderCommandsExchange
 	}
 
-	headers := tracing.InjectAMQPHeaders(ctx, nil)
-	return ch.PublishWithContext(ctx,
+	headers := tracing.InjectAMQPHeaders(pubCtx, nil)
+	return ch.PublishWithContext(pubCtx,
 		exchange,
 		string(ev.EventType),
 		false,

@@ -13,6 +13,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
 type RateLimitConfig struct {
@@ -60,6 +61,7 @@ func NewRouter(
 	if userServiceURL != "" {
 		if target, err := url.Parse(userServiceURL); err == nil {
 			proxy := httputil.NewSingleHostReverseProxy(target)
+			proxy.Transport = otelhttp.NewTransport(http.DefaultTransport)
 			r.Group(func(r chi.Router) {
 				r.Use(RateLimitMiddleware(rateLimit.Limiter, "auth", rateLimit.AuthRPS, time.Second, log))
 				r.Handle("/api/v1/auth/*", proxy)

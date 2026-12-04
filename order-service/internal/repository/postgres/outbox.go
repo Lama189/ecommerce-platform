@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/Lama189/ecommerce-platform/order-service/internal/domain"
+	"github.com/Lama189/ecommerce-platform/pkg/tracing"
 	"github.com/google/uuid"
 )
 
@@ -19,14 +20,22 @@ func NewOutboxRepository(db DB) *OutboxRepository {
 
 func (r *OutboxRepository) Record(ctx context.Context, event *domain.Event) error {
 	const query = `
-		INSERT INTO outbox_events (id, aggregate_type, aggregate_id, event_type, payload, created_at)
-		VALUES ($1, $2, $3, $4, $5, $6)
+		INSERT INTO outbox_events (id, aggregate_type, aggregate_id, event_type, payload, trace_context, created_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)
 	`
 	if event.ID == uuid.Nil {
 		event.ID = uuid.New()
 	}
 	if event.CreatedAt.IsZero() {
 		event.CreatedAt = time.Now().UTC()
+	}
+	if len(event.TraceContext) == 0 {
+		event.TraceContext = tracing.MarshalTraceContext(ctx)
+	}
+
+	var traceCtx any
+	if len(event.TraceContext) > 0 {
+		traceCtx = event.TraceContext
 	}
 
 	if _, err := r.db.Exec(ctx, query,
@@ -35,6 +44,7 @@ func (r *OutboxRepository) Record(ctx context.Context, event *domain.Event) erro
 		event.AggregateID,
 		string(event.EventType),
 		event.Payload,
+		traceCtx,
 		event.CreatedAt,
 	); err != nil {
 		return fmt.Errorf("record outbox event: %w", mapError(err))
@@ -59,8 +69,8 @@ func (r *OutboxRepository) ClaimUnprocessed(ctx context.Context, limit int, lock
 		FROM available
 		WHERE outbox_events.id = available.id
 		RETURNING outbox_events.id, outbox_events.aggregate_type, outbox_events.aggregate_id,
-		          outbox_events.event_type, outbox_events.payload, outbox_events.created_at,
-		          outbox_events.processed_at, outbox_events.retry_count
+		          outbox_events.event_type, outbox_events.payload, outbox_events.trace_context,
+		          outbox_events.created_at, outbox_events.processed_at, outbox_events.retry_count
 	`
 	now := time.Now().UTC()
 	lockedUntil := now.Add(lockDuration)
@@ -81,6 +91,7 @@ func (r *OutboxRepository) ClaimUnprocessed(ctx context.Context, limit int, lock
 			&e.AggregateID,
 			&evType,
 			&e.Payload,
+			&e.TraceContext,
 			&e.CreatedAt,
 			&e.ProcessedAt,
 			&e.RetryCount,

@@ -47,6 +47,12 @@ spec:
               value: "true"
             - name: REDIS_ADDR
               value: "redis:6379"
+            - name: OTEL_ENABLED
+              value: "true"
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "tempo:4317"
+            - name: OTEL_SAMPLE_RATE
+              value: "1.0"
           resources:
             requests: { memory: "64Mi", cpu: "50m" }
             limits: { memory: "128Mi", cpu: "250m" }

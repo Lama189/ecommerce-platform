@@ -2,8 +2,10 @@ package tracing
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
+	"github.com/Lama189/ecommerce-platform/pkg/logger"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
 	"go.opentelemetry.io/otel/propagation"
@@ -80,6 +82,9 @@ func InjectAMQPHeaders(ctx context.Context, headers map[string]any) map[string]a
 		headers = make(map[string]any)
 	}
 	otel.GetTextMapPropagator().Inject(ctx, amqpHeaderCarrier(headers))
+	if reqID := logger.RequestIDFromContext(ctx); reqID != "" {
+		headers["x-request-id"] = reqID
+	}
 	return headers
 }
 
@@ -87,5 +92,40 @@ func ExtractAMQPHeaders(ctx context.Context, headers map[string]any) context.Con
 	if len(headers) == 0 {
 		return ctx
 	}
-	return otel.GetTextMapPropagator().Extract(ctx, amqpHeaderCarrier(headers))
+	ctx = otel.GetTextMapPropagator().Extract(ctx, amqpHeaderCarrier(headers))
+	if reqID, ok := headers["x-request-id"].(string); ok && reqID != "" {
+		ctx = logger.WithRequestID(ctx, reqID)
+	}
+	return ctx
+}
+
+func MarshalTraceContext(ctx context.Context) []byte {
+	carrier := make(map[string]string)
+	otel.GetTextMapPropagator().Inject(ctx, propagation.MapCarrier(carrier))
+	if reqID := logger.RequestIDFromContext(ctx); reqID != "" {
+		carrier["x-request-id"] = reqID
+	}
+	if len(carrier) == 0 {
+		return nil
+	}
+	data, err := json.Marshal(carrier)
+	if err != nil {
+		return nil
+	}
+	return data
+}
+
+func UnmarshalTraceContext(ctx context.Context, raw []byte) context.Context {
+	if len(raw) == 0 {
+		return ctx
+	}
+	var carrier map[string]string
+	if err := json.Unmarshal(raw, &carrier); err != nil {
+		return ctx
+	}
+	ctx = otel.GetTextMapPropagator().Extract(ctx, propagation.MapCarrier(carrier))
+	if reqID := carrier["x-request-id"]; reqID != "" {
+		ctx = logger.WithRequestID(ctx, reqID)
+	}
+	return ctx
 }

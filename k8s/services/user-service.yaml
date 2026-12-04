@@ -45,6 +45,12 @@ spec:
               value: "/app/keys/private.pem"
             - name: JWT_PUBLIC_KEY_PATH
               value: "/app/keys/public.pem"
+            - name: OTEL_ENABLED
+              value: "true"
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "tempo:4317"
+            - name: OTEL_SAMPLE_RATE
+              value: "1.0"
           volumeMounts:
             - name: jwt-keys
               mountPath: /app/keys
