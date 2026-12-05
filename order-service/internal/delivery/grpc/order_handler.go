@@ -38,12 +38,36 @@ func (s *OrderGRPCServer) CreateOrder(ctx context.Context, req *orderv1.CreateOr
 		})
 	}
 
-	created, err := s.orders.CreateOrder(ctx, req.GetUserId(), items)
+	created, err := s.orders.CreateOrder(ctx, req.GetUserId(), items, fromProtoPaymentMethod(req.GetPaymentMethod()))
 	if err != nil {
 		return nil, mapDomainError(err)
 	}
 
 	return &orderv1.CreateOrderResponse{Order: toProtoOrder(created)}, nil
+}
+
+func (s *OrderGRPCServer) GetOrderForPayment(ctx context.Context, req *orderv1.GetOrderForPaymentRequest) (*orderv1.GetOrderForPaymentResponse, error) {
+	id, err := uuid.Parse(req.GetId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid order id")
+	}
+	o, err := s.orders.GetOrderForPayment(ctx, id)
+	if err != nil {
+		return nil, mapDomainError(err)
+	}
+	return &orderv1.GetOrderForPaymentResponse{Order: toProtoOrder(o)}, nil
+}
+
+func (s *OrderGRPCServer) MarkOrderPaid(ctx context.Context, req *orderv1.MarkOrderPaidRequest) (*orderv1.MarkOrderPaidResponse, error) {
+	id, err := uuid.Parse(req.GetId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid order id")
+	}
+	o, err := s.orders.MarkOrderPaid(ctx, id, req.GetPaymentRef())
+	if err != nil {
+		return nil, mapDomainError(err)
+	}
+	return &orderv1.MarkOrderPaidResponse{Order: toProtoOrder(o)}, nil
 }
 
 func (s *OrderGRPCServer) GetOrder(ctx context.Context, req *orderv1.GetOrderRequest) (*orderv1.GetOrderResponse, error) {
@@ -96,19 +120,75 @@ func toProtoOrder(o *domain.Order) *orderv1.Order {
 			ProductName: it.ProductName,
 			Quantity:    it.Quantity,
 			UnitPrice:   it.UnitPrice,
+			Ikpu:        it.IKPU,
+			PackageCode: it.PackageCode,
+			VatPercent:  it.VATPercent,
 		})
 	}
 
+	var paidAt *timestamppb.Timestamp
+	if o.PaidAt != nil {
+		paidAt = timestamppb.New(*o.PaidAt)
+	}
+
 	return &orderv1.Order{
-		Id:            o.ID.String(),
-		UserId:        o.UserID,
-		Status:        toProtoOrderStatus(o.Status),
-		TotalAmount:   o.TotalAmount,
-		Currency:      o.Currency,
-		FailureReason: o.FailureReason,
-		Items:         items,
-		CreatedAt:     timestamppb.New(o.CreatedAt),
-		UpdatedAt:     timestamppb.New(o.UpdatedAt),
+		Id:              o.ID.String(),
+		UserId:          o.UserID,
+		Status:          toProtoOrderStatus(o.Status),
+		TotalAmount:     o.TotalAmount,
+		Currency:        o.Currency,
+		FailureReason:   o.FailureReason,
+		Items:           items,
+		CreatedAt:       timestamppb.New(o.CreatedAt),
+		UpdatedAt:       timestamppb.New(o.UpdatedAt),
+		PaymentMethod:   toProtoPaymentMethod(o.PaymentMethod),
+		PaymentStatus:   toProtoPaymentStatus(o.PaymentStatus),
+		PaymentProvider: o.PaymentProvider,
+		PaymentRef:      o.PaymentRef,
+		PaidAt:          paidAt,
+	}
+}
+
+func fromProtoPaymentMethod(m orderv1.PaymentMethod) domain.PaymentMethod {
+	switch m {
+	case orderv1.PaymentMethod_PAYMENT_METHOD_PAYME:
+		return domain.PaymentMethodPayme
+	case orderv1.PaymentMethod_PAYMENT_METHOD_CLICK:
+		return domain.PaymentMethodClick
+	case orderv1.PaymentMethod_PAYMENT_METHOD_TRANSFER:
+		return domain.PaymentMethodTransfer
+	default:
+		return domain.PaymentMethodCash
+	}
+}
+
+func toProtoPaymentMethod(m domain.PaymentMethod) orderv1.PaymentMethod {
+	switch m {
+	case domain.PaymentMethodPayme:
+		return orderv1.PaymentMethod_PAYMENT_METHOD_PAYME
+	case domain.PaymentMethodClick:
+		return orderv1.PaymentMethod_PAYMENT_METHOD_CLICK
+	case domain.PaymentMethodTransfer:
+		return orderv1.PaymentMethod_PAYMENT_METHOD_TRANSFER
+	case domain.PaymentMethodCash:
+		return orderv1.PaymentMethod_PAYMENT_METHOD_CASH
+	default:
+		return orderv1.PaymentMethod_PAYMENT_METHOD_UNSPECIFIED
+	}
+}
+
+func toProtoPaymentStatus(s domain.PaymentStatus) orderv1.PaymentStatus {
+	switch s {
+	case domain.PaymentStatusUnpaid:
+		return orderv1.PaymentStatus_PAYMENT_STATUS_UNPAID
+	case domain.PaymentStatusPending:
+		return orderv1.PaymentStatus_PAYMENT_STATUS_PENDING
+	case domain.PaymentStatusPaid:
+		return orderv1.PaymentStatus_PAYMENT_STATUS_PAID
+	case domain.PaymentStatusRefunded:
+		return orderv1.PaymentStatus_PAYMENT_STATUS_REFUNDED
+	default:
+		return orderv1.PaymentStatus_PAYMENT_STATUS_UNSPECIFIED
 	}
 }
 

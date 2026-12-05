@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"testing"
+	"time"
 
 	"github.com/Lama189/ecommerce-platform/order-service/internal/domain"
 	"github.com/Lama189/ecommerce-platform/order-service/internal/grpcclient"
@@ -45,6 +46,12 @@ func (r *stubOrderRepo) ListByUserID(context.Context, int64, int, int) ([]*domai
 	return []*domain.Order{}, 0, nil
 }
 func (r *stubOrderRepo) UpdateStatus(context.Context, uuid.UUID, domain.OrderStatus, string) error {
+	return nil
+}
+func (r *stubOrderRepo) MarkPaid(context.Context, uuid.UUID, string, string, time.Time) error {
+	return nil
+}
+func (r *stubOrderRepo) MarkRefunded(context.Context, uuid.UUID) error {
 	return nil
 }
 
@@ -92,7 +99,7 @@ func TestOrderService_CreateOrder(t *testing.T) {
 	)
 	ctx := context.Background()
 
-	_, err := svc.CreateOrder(ctx, 1, nil)
+	_, err := svc.CreateOrder(ctx, 1, nil, domain.PaymentMethodCash)
 	if !errors.Is(err, domain.ErrEmptyOrderItems) {
 		t.Fatalf("expected ErrEmptyOrderItems, got %v", err)
 	}
@@ -100,16 +107,16 @@ func TestOrderService_CreateOrder(t *testing.T) {
 	_, err = svc.CreateOrder(ctx, 1, []CreateOrderItem{
 		{ProductID: p1, Quantity: 1},
 		{ProductID: p2, Quantity: 1},
-	})
+	}, domain.PaymentMethodCash)
 	if !errors.Is(err, domain.ErrMixedCurrencies) {
 		t.Fatalf("expected ErrMixedCurrencies, got %v", err)
 	}
 
-	created, err := svc.CreateOrder(ctx, 7, []CreateOrderItem{{ProductID: p1, Quantity: 3}})
+	created, err := svc.CreateOrder(ctx, 7, []CreateOrderItem{{ProductID: p1, Quantity: 3}}, domain.PaymentMethodPayme)
 	if err != nil {
 		t.Fatalf("CreateOrder: %v", err)
 	}
-	if created.TotalAmount != 3000 || created.Currency != "USD" || created.Status != domain.OrderStatusStockReserved {
+	if created.TotalAmount != 3000 || created.Currency != "USD" || created.Status != domain.OrderStatusStockReserved || created.PaymentMethod != domain.PaymentMethodPayme {
 		t.Fatalf("unexpected created order: %+v", created)
 	}
 }

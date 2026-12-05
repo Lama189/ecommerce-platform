@@ -68,6 +68,9 @@ func (s *ProductGRPCServer) CreateProduct(ctx context.Context, req *productv1.Cr
 		Price:         req.GetPrice(),
 		Currency:      req.GetCurrency(),
 		StockQuantity: req.GetStockQuantity(),
+		IKPU:          req.GetIkpu(),
+		PackageCode:   req.GetPackageCode(),
+		VATPercent:    req.GetVatPercent(),
 	})
 	if err != nil {
 		return nil, mapDomainError(err)
@@ -90,6 +93,9 @@ func (s *ProductGRPCServer) UpdateProduct(ctx context.Context, req *productv1.Up
 		Price:       req.Price,
 		Currency:    req.Currency,
 		Active:      req.Active,
+		IKPU:        req.Ikpu,
+		PackageCode: req.PackageCode,
+		VATPercent:  req.VatPercent,
 	})
 	if err != nil {
 		return nil, mapDomainError(err)
@@ -185,6 +191,9 @@ func toProtoProduct(p *domain.Product) *productv1.Product {
 		Currency:      p.Currency,
 		StockQuantity: p.StockQuantity,
 		Active:        p.Active,
+		Ikpu:          p.IKPU,
+		PackageCode:   p.PackageCode,
+		VatPercent:    p.VATPercent,
 		CreatedAt:     timestamppb.New(p.CreatedAt),
 		UpdatedAt:     timestamppb.New(p.UpdatedAt),
 	}

@@ -16,6 +16,9 @@ type Product struct {
 	Currency      string
 	StockQuantity int32
 	Active        bool
+	IKPU          string
+	PackageCode   string
+	VATPercent    int32
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
 }

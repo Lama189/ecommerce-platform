@@ -40,3 +40,27 @@ func (c *PaymentClient) CheckLedgerIntegrity(ctx context.Context, req *paymentv1
 	defer cancel()
 	return c.client.CheckLedgerIntegrity(ctx, req)
 }
+
+func (c *PaymentClient) CreateCheckoutLink(ctx context.Context, req *paymentv1.CreateCheckoutLinkRequest) (*paymentv1.CreateCheckoutLinkResponse, error) {
+	ctx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
+	return c.client.CreateCheckoutLink(ctx, req)
+}
+
+func (c *PaymentClient) HandlePaymeRPC(ctx context.Context, req *paymentv1.HandlePaymeRPCRequest) (*paymentv1.HandlePaymeRPCResponse, error) {
+	ctx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
+	return c.client.HandlePaymeRPC(ctx, req)
+}
+
+func (c *PaymentClient) HandleClickPrepare(ctx context.Context, req *paymentv1.HandleClickPrepareRequest) (*paymentv1.HandleClickPrepareResponse, error) {
+	ctx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
+	return c.client.HandleClickPrepare(ctx, req)
+}
+
+func (c *PaymentClient) HandleClickComplete(ctx context.Context, req *paymentv1.HandleClickCompleteRequest) (*paymentv1.HandleClickCompleteResponse, error) {
+	ctx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
+	return c.client.HandleClickComplete(ctx, req)
+}

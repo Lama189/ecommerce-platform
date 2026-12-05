@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"testing"
+	"time"
 
 	"github.com/Lama189/ecommerce-platform/order-service/internal/domain"
 	"github.com/Lama189/ecommerce-platform/order-service/internal/grpcclient"
@@ -59,6 +60,25 @@ func (r *mockOrderRepo) UpdateStatus(_ context.Context, id uuid.UUID, status dom
 	}
 	o.Status = status
 	o.FailureReason = reason
+	return nil
+}
+func (r *mockOrderRepo) MarkPaid(_ context.Context, id uuid.UUID, provider, ref string, paidAt time.Time) error {
+	o, ok := r.state.orders[id]
+	if !ok {
+		return domain.ErrOrderNotFound
+	}
+	o.PaymentStatus = domain.PaymentStatusPaid
+	o.PaymentProvider = provider
+	o.PaymentRef = ref
+	o.PaidAt = &paidAt
+	return nil
+}
+func (r *mockOrderRepo) MarkRefunded(_ context.Context, id uuid.UUID) error {
+	o, ok := r.state.orders[id]
+	if !ok {
+		return domain.ErrOrderNotFound
+	}
+	o.PaymentStatus = domain.PaymentStatusRefunded
 	return nil
 }
 

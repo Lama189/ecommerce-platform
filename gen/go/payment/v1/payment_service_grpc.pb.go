@@ -22,6 +22,10 @@ const (
 	PaymentService_GetPaymentByOrderID_FullMethodName  = "/payment.v1.PaymentService/GetPaymentByOrderID"
 	PaymentService_GetLedgerBalance_FullMethodName     = "/payment.v1.PaymentService/GetLedgerBalance"
 	PaymentService_CheckLedgerIntegrity_FullMethodName = "/payment.v1.PaymentService/CheckLedgerIntegrity"
+	PaymentService_CreateCheckoutLink_FullMethodName   = "/payment.v1.PaymentService/CreateCheckoutLink"
+	PaymentService_HandlePaymeRPC_FullMethodName       = "/payment.v1.PaymentService/HandlePaymeRPC"
+	PaymentService_HandleClickPrepare_FullMethodName   = "/payment.v1.PaymentService/HandleClickPrepare"
+	PaymentService_HandleClickComplete_FullMethodName  = "/payment.v1.PaymentService/HandleClickComplete"
 )
 
 // PaymentServiceClient is the client API for PaymentService service.
@@ -31,6 +35,10 @@ type PaymentServiceClient interface {
 	GetPaymentByOrderID(ctx context.Context, in *GetPaymentByOrderIDRequest, opts ...grpc.CallOption) (*GetPaymentByOrderIDResponse, error)
 	GetLedgerBalance(ctx context.Context, in *GetLedgerBalanceRequest, opts ...grpc.CallOption) (*GetLedgerBalanceResponse, error)
 	CheckLedgerIntegrity(ctx context.Context, in *CheckLedgerIntegrityRequest, opts ...grpc.CallOption) (*CheckLedgerIntegrityResponse, error)
+	CreateCheckoutLink(ctx context.Context, in *CreateCheckoutLinkRequest, opts ...grpc.CallOption) (*CreateCheckoutLinkResponse, error)
+	HandlePaymeRPC(ctx context.Context, in *HandlePaymeRPCRequest, opts ...grpc.CallOption) (*HandlePaymeRPCResponse, error)
+	HandleClickPrepare(ctx context.Context, in *HandleClickPrepareRequest, opts ...grpc.CallOption) (*HandleClickPrepareResponse, error)
+	HandleClickComplete(ctx context.Context, in *HandleClickCompleteRequest, opts ...grpc.CallOption) (*HandleClickCompleteResponse, error)
 }
 
 type paymentServiceClient struct {
@@ -71,6 +79,46 @@ func (c *paymentServiceClient) CheckLedgerIntegrity(ctx context.Context, in *Che
 	return out, nil
 }
 
+func (c *paymentServiceClient) CreateCheckoutLink(ctx context.Context, in *CreateCheckoutLinkRequest, opts ...grpc.CallOption) (*CreateCheckoutLinkResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateCheckoutLinkResponse)
+	err := c.cc.Invoke(ctx, PaymentService_CreateCheckoutLink_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *paymentServiceClient) HandlePaymeRPC(ctx context.Context, in *HandlePaymeRPCRequest, opts ...grpc.CallOption) (*HandlePaymeRPCResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(HandlePaymeRPCResponse)
+	err := c.cc.Invoke(ctx, PaymentService_HandlePaymeRPC_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *paymentServiceClient) HandleClickPrepare(ctx context.Context, in *HandleClickPrepareRequest, opts ...grpc.CallOption) (*HandleClickPrepareResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(HandleClickPrepareResponse)
+	err := c.cc.Invoke(ctx, PaymentService_HandleClickPrepare_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *paymentServiceClient) HandleClickComplete(ctx context.Context, in *HandleClickCompleteRequest, opts ...grpc.CallOption) (*HandleClickCompleteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(HandleClickCompleteResponse)
+	err := c.cc.Invoke(ctx, PaymentService_HandleClickComplete_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PaymentServiceServer is the server API for PaymentService service.
 // All implementations must embed UnimplementedPaymentServiceServer
 // for forward compatibility.
@@ -78,6 +126,10 @@ type PaymentServiceServer interface {
 	GetPaymentByOrderID(context.Context, *GetPaymentByOrderIDRequest) (*GetPaymentByOrderIDResponse, error)
 	GetLedgerBalance(context.Context, *GetLedgerBalanceRequest) (*GetLedgerBalanceResponse, error)
 	CheckLedgerIntegrity(context.Context, *CheckLedgerIntegrityRequest) (*CheckLedgerIntegrityResponse, error)
+	CreateCheckoutLink(context.Context, *CreateCheckoutLinkRequest) (*CreateCheckoutLinkResponse, error)
+	HandlePaymeRPC(context.Context, *HandlePaymeRPCRequest) (*HandlePaymeRPCResponse, error)
+	HandleClickPrepare(context.Context, *HandleClickPrepareRequest) (*HandleClickPrepareResponse, error)
+	HandleClickComplete(context.Context, *HandleClickCompleteRequest) (*HandleClickCompleteResponse, error)
 	mustEmbedUnimplementedPaymentServiceServer()
 }
 
@@ -96,6 +148,18 @@ func (UnimplementedPaymentServiceServer) GetLedgerBalance(context.Context, *GetL
 }
 func (UnimplementedPaymentServiceServer) CheckLedgerIntegrity(context.Context, *CheckLedgerIntegrityRequest) (*CheckLedgerIntegrityResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CheckLedgerIntegrity not implemented")
+}
+func (UnimplementedPaymentServiceServer) CreateCheckoutLink(context.Context, *CreateCheckoutLinkRequest) (*CreateCheckoutLinkResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateCheckoutLink not implemented")
+}
+func (UnimplementedPaymentServiceServer) HandlePaymeRPC(context.Context, *HandlePaymeRPCRequest) (*HandlePaymeRPCResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method HandlePaymeRPC not implemented")
+}
+func (UnimplementedPaymentServiceServer) HandleClickPrepare(context.Context, *HandleClickPrepareRequest) (*HandleClickPrepareResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method HandleClickPrepare not implemented")
+}
+func (UnimplementedPaymentServiceServer) HandleClickComplete(context.Context, *HandleClickCompleteRequest) (*HandleClickCompleteResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method HandleClickComplete not implemented")
 }
 func (UnimplementedPaymentServiceServer) mustEmbedUnimplementedPaymentServiceServer() {}
 func (UnimplementedPaymentServiceServer) testEmbeddedByValue()                        {}
@@ -172,6 +236,78 @@ func _PaymentService_CheckLedgerIntegrity_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PaymentService_CreateCheckoutLink_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateCheckoutLinkRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentServiceServer).CreateCheckoutLink(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentService_CreateCheckoutLink_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentServiceServer).CreateCheckoutLink(ctx, req.(*CreateCheckoutLinkRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PaymentService_HandlePaymeRPC_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(HandlePaymeRPCRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentServiceServer).HandlePaymeRPC(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentService_HandlePaymeRPC_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentServiceServer).HandlePaymeRPC(ctx, req.(*HandlePaymeRPCRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PaymentService_HandleClickPrepare_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(HandleClickPrepareRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentServiceServer).HandleClickPrepare(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentService_HandleClickPrepare_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentServiceServer).HandleClickPrepare(ctx, req.(*HandleClickPrepareRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PaymentService_HandleClickComplete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(HandleClickCompleteRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentServiceServer).HandleClickComplete(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentService_HandleClickComplete_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentServiceServer).HandleClickComplete(ctx, req.(*HandleClickCompleteRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PaymentService_ServiceDesc is the grpc.ServiceDesc for PaymentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -190,6 +326,22 @@ var PaymentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CheckLedgerIntegrity",
 			Handler:    _PaymentService_CheckLedgerIntegrity_Handler,
+		},
+		{
+			MethodName: "CreateCheckoutLink",
+			Handler:    _PaymentService_CreateCheckoutLink_Handler,
+		},
+		{
+			MethodName: "HandlePaymeRPC",
+			Handler:    _PaymentService_HandlePaymeRPC_Handler,
+		},
+		{
+			MethodName: "HandleClickPrepare",
+			Handler:    _PaymentService_HandleClickPrepare_Handler,
+		},
+		{
+			MethodName: "HandleClickComplete",
+			Handler:    _PaymentService_HandleClickComplete_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

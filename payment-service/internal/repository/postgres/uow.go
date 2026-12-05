@@ -12,6 +12,7 @@ import (
 type pgxUnitOfWork struct {
 	tx                pgx.Tx
 	payments          uow.PaymentRepository
+	transactions      uow.TransactionRepository
 	ledger            uow.LedgerRepository
 	outbox            uow.OutboxRepository
 	processedCommands uow.ProcessedCommandRepository
@@ -26,6 +27,13 @@ func (u *pgxUnitOfWork) Payments() uow.PaymentRepository {
 		u.payments = NewPaymentRepository(u.tx)
 	}
 	return u.payments
+}
+
+func (u *pgxUnitOfWork) Transactions() uow.TransactionRepository {
+	if u.transactions == nil {
+		u.transactions = NewTransactionRepository(u.tx)
+	}
+	return u.transactions
 }
 
 func (u *pgxUnitOfWork) Ledger() uow.LedgerRepository {

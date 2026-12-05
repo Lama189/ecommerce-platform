@@ -29,9 +29,10 @@ func (m *mockUoWManager) Do(_ context.Context, fn func(uow uow.UnitOfWork) error
 
 type mockUoW struct{ state *mockState }
 
-func (u *mockUoW) Payments() uow.PaymentRepository { return &mockPaymentRepo{state: u.state} }
-func (u *mockUoW) Ledger() uow.LedgerRepository    { return &mockLedgerRepo{state: u.state} }
-func (u *mockUoW) Outbox() uow.OutboxRepository    { return &mockOutboxRepo{state: u.state} }
+func (u *mockUoW) Payments() uow.PaymentRepository         { return &mockPaymentRepo{state: u.state} }
+func (u *mockUoW) Transactions() uow.TransactionRepository { return nil }
+func (u *mockUoW) Ledger() uow.LedgerRepository            { return &mockLedgerRepo{state: u.state} }
+func (u *mockUoW) Outbox() uow.OutboxRepository            { return &mockOutboxRepo{state: u.state} }
 func (u *mockUoW) ProcessedCommands() uow.ProcessedCommandRepository {
 	return &mockInboxRepo{state: u.state}
 }

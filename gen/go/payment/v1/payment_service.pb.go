@@ -29,6 +29,8 @@ const (
 	PaymentStatus_PAYMENT_STATUS_COMPLETED   PaymentStatus = 1
 	PaymentStatus_PAYMENT_STATUS_FAILED      PaymentStatus = 2
 	PaymentStatus_PAYMENT_STATUS_REFUNDED    PaymentStatus = 3
+	PaymentStatus_PAYMENT_STATUS_PENDING     PaymentStatus = 4
+	PaymentStatus_PAYMENT_STATUS_CANCELLED   PaymentStatus = 5
 )
 
 // Enum value maps for PaymentStatus.
@@ -38,12 +40,16 @@ var (
 		1: "PAYMENT_STATUS_COMPLETED",
 		2: "PAYMENT_STATUS_FAILED",
 		3: "PAYMENT_STATUS_REFUNDED",
+		4: "PAYMENT_STATUS_PENDING",
+		5: "PAYMENT_STATUS_CANCELLED",
 	}
 	PaymentStatus_value = map[string]int32{
 		"PAYMENT_STATUS_UNSPECIFIED": 0,
 		"PAYMENT_STATUS_COMPLETED":   1,
 		"PAYMENT_STATUS_FAILED":      2,
 		"PAYMENT_STATUS_REFUNDED":    3,
+		"PAYMENT_STATUS_PENDING":     4,
+		"PAYMENT_STATUS_CANCELLED":   5,
 	}
 )
 
@@ -72,6 +78,55 @@ func (x PaymentStatus) Number() protoreflect.EnumNumber {
 // Deprecated: Use PaymentStatus.Descriptor instead.
 func (PaymentStatus) EnumDescriptor() ([]byte, []int) {
 	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{0}
+}
+
+type PaymentProvider int32
+
+const (
+	PaymentProvider_PAYMENT_PROVIDER_UNSPECIFIED PaymentProvider = 0
+	PaymentProvider_PAYMENT_PROVIDER_PAYME       PaymentProvider = 1
+	PaymentProvider_PAYMENT_PROVIDER_CLICK       PaymentProvider = 2
+)
+
+// Enum value maps for PaymentProvider.
+var (
+	PaymentProvider_name = map[int32]string{
+		0: "PAYMENT_PROVIDER_UNSPECIFIED",
+		1: "PAYMENT_PROVIDER_PAYME",
+		2: "PAYMENT_PROVIDER_CLICK",
+	}
+	PaymentProvider_value = map[string]int32{
+		"PAYMENT_PROVIDER_UNSPECIFIED": 0,
+		"PAYMENT_PROVIDER_PAYME":       1,
+		"PAYMENT_PROVIDER_CLICK":       2,
+	}
+)
+
+func (x PaymentProvider) Enum() *PaymentProvider {
+	p := new(PaymentProvider)
+	*p = x
+	return p
+}
+
+func (x PaymentProvider) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PaymentProvider) Descriptor() protoreflect.EnumDescriptor {
+	return file_payment_v1_payment_service_proto_enumTypes[1].Descriptor()
+}
+
+func (PaymentProvider) Type() protoreflect.EnumType {
+	return &file_payment_v1_payment_service_proto_enumTypes[1]
+}
+
+func (x PaymentProvider) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PaymentProvider.Descriptor instead.
+func (PaymentProvider) EnumDescriptor() ([]byte, []int) {
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{1}
 }
 
 type LedgerAccount int32
@@ -107,11 +162,11 @@ func (x LedgerAccount) String() string {
 }
 
 func (LedgerAccount) Descriptor() protoreflect.EnumDescriptor {
-	return file_payment_v1_payment_service_proto_enumTypes[1].Descriptor()
+	return file_payment_v1_payment_service_proto_enumTypes[2].Descriptor()
 }
 
 func (LedgerAccount) Type() protoreflect.EnumType {
-	return &file_payment_v1_payment_service_proto_enumTypes[1]
+	return &file_payment_v1_payment_service_proto_enumTypes[2]
 }
 
 func (x LedgerAccount) Number() protoreflect.EnumNumber {
@@ -120,7 +175,7 @@ func (x LedgerAccount) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LedgerAccount.Descriptor instead.
 func (LedgerAccount) EnumDescriptor() ([]byte, []int) {
-	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{1}
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{2}
 }
 
 type Payment struct {
@@ -134,6 +189,7 @@ type Payment struct {
 	FailureReason     string                 `protobuf:"bytes,7,opt,name=failure_reason,json=failureReason,proto3" json:"failure_reason,omitempty"`
 	CreatedAt         *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt         *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Provider          PaymentProvider        `protobuf:"varint,10,opt,name=provider,proto3,enum=payment.v1.PaymentProvider" json:"provider,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -229,6 +285,13 @@ func (x *Payment) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *Payment) GetProvider() PaymentProvider {
+	if x != nil {
+		return x.Provider
+	}
+	return PaymentProvider_PAYMENT_PROVIDER_UNSPECIFIED
 }
 
 type GetPaymentByOrderIDRequest struct {
@@ -495,12 +558,652 @@ func (x *CheckLedgerIntegrityResponse) GetBalanced() bool {
 	return false
 }
 
+type CreateCheckoutLinkRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OrderId       string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	UserId        int64                  `protobuf:"varint,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Provider      PaymentProvider        `protobuf:"varint,3,opt,name=provider,proto3,enum=payment.v1.PaymentProvider" json:"provider,omitempty"`
+	Locale        string                 `protobuf:"bytes,4,opt,name=locale,proto3" json:"locale,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateCheckoutLinkRequest) Reset() {
+	*x = CreateCheckoutLinkRequest{}
+	mi := &file_payment_v1_payment_service_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateCheckoutLinkRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateCheckoutLinkRequest) ProtoMessage() {}
+
+func (x *CreateCheckoutLinkRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_service_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateCheckoutLinkRequest.ProtoReflect.Descriptor instead.
+func (*CreateCheckoutLinkRequest) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *CreateCheckoutLinkRequest) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+func (x *CreateCheckoutLinkRequest) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
+func (x *CreateCheckoutLinkRequest) GetProvider() PaymentProvider {
+	if x != nil {
+		return x.Provider
+	}
+	return PaymentProvider_PAYMENT_PROVIDER_UNSPECIFIED
+}
+
+func (x *CreateCheckoutLinkRequest) GetLocale() string {
+	if x != nil {
+		return x.Locale
+	}
+	return ""
+}
+
+type CreateCheckoutLinkResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OrderId       string                 `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
+	Provider      PaymentProvider        `protobuf:"varint,2,opt,name=provider,proto3,enum=payment.v1.PaymentProvider" json:"provider,omitempty"`
+	CheckoutUrl   string                 `protobuf:"bytes,3,opt,name=checkout_url,json=checkoutUrl,proto3" json:"checkout_url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateCheckoutLinkResponse) Reset() {
+	*x = CreateCheckoutLinkResponse{}
+	mi := &file_payment_v1_payment_service_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateCheckoutLinkResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateCheckoutLinkResponse) ProtoMessage() {}
+
+func (x *CreateCheckoutLinkResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_service_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateCheckoutLinkResponse.ProtoReflect.Descriptor instead.
+func (*CreateCheckoutLinkResponse) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *CreateCheckoutLinkResponse) GetOrderId() string {
+	if x != nil {
+		return x.OrderId
+	}
+	return ""
+}
+
+func (x *CreateCheckoutLinkResponse) GetProvider() PaymentProvider {
+	if x != nil {
+		return x.Provider
+	}
+	return PaymentProvider_PAYMENT_PROVIDER_UNSPECIFIED
+}
+
+func (x *CreateCheckoutLinkResponse) GetCheckoutUrl() string {
+	if x != nil {
+		return x.CheckoutUrl
+	}
+	return ""
+}
+
+type HandlePaymeRPCRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Authorization string                 `protobuf:"bytes,1,opt,name=authorization,proto3" json:"authorization,omitempty"`
+	RawBody       []byte                 `protobuf:"bytes,2,opt,name=raw_body,json=rawBody,proto3" json:"raw_body,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HandlePaymeRPCRequest) Reset() {
+	*x = HandlePaymeRPCRequest{}
+	mi := &file_payment_v1_payment_service_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HandlePaymeRPCRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HandlePaymeRPCRequest) ProtoMessage() {}
+
+func (x *HandlePaymeRPCRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_service_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HandlePaymeRPCRequest.ProtoReflect.Descriptor instead.
+func (*HandlePaymeRPCRequest) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *HandlePaymeRPCRequest) GetAuthorization() string {
+	if x != nil {
+		return x.Authorization
+	}
+	return ""
+}
+
+func (x *HandlePaymeRPCRequest) GetRawBody() []byte {
+	if x != nil {
+		return x.RawBody
+	}
+	return nil
+}
+
+type HandlePaymeRPCResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RawBody       []byte                 `protobuf:"bytes,1,opt,name=raw_body,json=rawBody,proto3" json:"raw_body,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HandlePaymeRPCResponse) Reset() {
+	*x = HandlePaymeRPCResponse{}
+	mi := &file_payment_v1_payment_service_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HandlePaymeRPCResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HandlePaymeRPCResponse) ProtoMessage() {}
+
+func (x *HandlePaymeRPCResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_service_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HandlePaymeRPCResponse.ProtoReflect.Descriptor instead.
+func (*HandlePaymeRPCResponse) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *HandlePaymeRPCResponse) GetRawBody() []byte {
+	if x != nil {
+		return x.RawBody
+	}
+	return nil
+}
+
+type HandleClickPrepareRequest struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	ClickTransId      string                 `protobuf:"bytes,1,opt,name=click_trans_id,json=clickTransId,proto3" json:"click_trans_id,omitempty"`
+	ServiceId         string                 `protobuf:"bytes,2,opt,name=service_id,json=serviceId,proto3" json:"service_id,omitempty"`
+	ClickPaydocId     string                 `protobuf:"bytes,3,opt,name=click_paydoc_id,json=clickPaydocId,proto3" json:"click_paydoc_id,omitempty"`
+	MerchantTransId   string                 `protobuf:"bytes,4,opt,name=merchant_trans_id,json=merchantTransId,proto3" json:"merchant_trans_id,omitempty"`
+	MerchantPrepareId string                 `protobuf:"bytes,5,opt,name=merchant_prepare_id,json=merchantPrepareId,proto3" json:"merchant_prepare_id,omitempty"`
+	Amount            string                 `protobuf:"bytes,6,opt,name=amount,proto3" json:"amount,omitempty"`
+	Action            string                 `protobuf:"bytes,7,opt,name=action,proto3" json:"action,omitempty"`
+	Error             string                 `protobuf:"bytes,8,opt,name=error,proto3" json:"error,omitempty"`
+	ErrorNote         string                 `protobuf:"bytes,9,opt,name=error_note,json=errorNote,proto3" json:"error_note,omitempty"`
+	SignTime          string                 `protobuf:"bytes,10,opt,name=sign_time,json=signTime,proto3" json:"sign_time,omitempty"`
+	SignString        string                 `protobuf:"bytes,11,opt,name=sign_string,json=signString,proto3" json:"sign_string,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *HandleClickPrepareRequest) Reset() {
+	*x = HandleClickPrepareRequest{}
+	mi := &file_payment_v1_payment_service_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HandleClickPrepareRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HandleClickPrepareRequest) ProtoMessage() {}
+
+func (x *HandleClickPrepareRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_service_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HandleClickPrepareRequest.ProtoReflect.Descriptor instead.
+func (*HandleClickPrepareRequest) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *HandleClickPrepareRequest) GetClickTransId() string {
+	if x != nil {
+		return x.ClickTransId
+	}
+	return ""
+}
+
+func (x *HandleClickPrepareRequest) GetServiceId() string {
+	if x != nil {
+		return x.ServiceId
+	}
+	return ""
+}
+
+func (x *HandleClickPrepareRequest) GetClickPaydocId() string {
+	if x != nil {
+		return x.ClickPaydocId
+	}
+	return ""
+}
+
+func (x *HandleClickPrepareRequest) GetMerchantTransId() string {
+	if x != nil {
+		return x.MerchantTransId
+	}
+	return ""
+}
+
+func (x *HandleClickPrepareRequest) GetMerchantPrepareId() string {
+	if x != nil {
+		return x.MerchantPrepareId
+	}
+	return ""
+}
+
+func (x *HandleClickPrepareRequest) GetAmount() string {
+	if x != nil {
+		return x.Amount
+	}
+	return ""
+}
+
+func (x *HandleClickPrepareRequest) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *HandleClickPrepareRequest) GetError() string {
+	if x != nil {
+		return x.Error
+	}
+	return ""
+}
+
+func (x *HandleClickPrepareRequest) GetErrorNote() string {
+	if x != nil {
+		return x.ErrorNote
+	}
+	return ""
+}
+
+func (x *HandleClickPrepareRequest) GetSignTime() string {
+	if x != nil {
+		return x.SignTime
+	}
+	return ""
+}
+
+func (x *HandleClickPrepareRequest) GetSignString() string {
+	if x != nil {
+		return x.SignString
+	}
+	return ""
+}
+
+type HandleClickPrepareResponse struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	ClickTransId      *int64                 `protobuf:"varint,1,opt,name=click_trans_id,json=clickTransId,proto3,oneof" json:"click_trans_id,omitempty"`
+	MerchantTransId   string                 `protobuf:"bytes,2,opt,name=merchant_trans_id,json=merchantTransId,proto3" json:"merchant_trans_id,omitempty"`
+	MerchantPrepareId string                 `protobuf:"bytes,3,opt,name=merchant_prepare_id,json=merchantPrepareId,proto3" json:"merchant_prepare_id,omitempty"`
+	MerchantConfirmId string                 `protobuf:"bytes,4,opt,name=merchant_confirm_id,json=merchantConfirmId,proto3" json:"merchant_confirm_id,omitempty"`
+	Error             int32                  `protobuf:"varint,5,opt,name=error,proto3" json:"error,omitempty"`
+	ErrorNote         string                 `protobuf:"bytes,6,opt,name=error_note,json=errorNote,proto3" json:"error_note,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *HandleClickPrepareResponse) Reset() {
+	*x = HandleClickPrepareResponse{}
+	mi := &file_payment_v1_payment_service_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HandleClickPrepareResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HandleClickPrepareResponse) ProtoMessage() {}
+
+func (x *HandleClickPrepareResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_service_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HandleClickPrepareResponse.ProtoReflect.Descriptor instead.
+func (*HandleClickPrepareResponse) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *HandleClickPrepareResponse) GetClickTransId() int64 {
+	if x != nil && x.ClickTransId != nil {
+		return *x.ClickTransId
+	}
+	return 0
+}
+
+func (x *HandleClickPrepareResponse) GetMerchantTransId() string {
+	if x != nil {
+		return x.MerchantTransId
+	}
+	return ""
+}
+
+func (x *HandleClickPrepareResponse) GetMerchantPrepareId() string {
+	if x != nil {
+		return x.MerchantPrepareId
+	}
+	return ""
+}
+
+func (x *HandleClickPrepareResponse) GetMerchantConfirmId() string {
+	if x != nil {
+		return x.MerchantConfirmId
+	}
+	return ""
+}
+
+func (x *HandleClickPrepareResponse) GetError() int32 {
+	if x != nil {
+		return x.Error
+	}
+	return 0
+}
+
+func (x *HandleClickPrepareResponse) GetErrorNote() string {
+	if x != nil {
+		return x.ErrorNote
+	}
+	return ""
+}
+
+type HandleClickCompleteRequest struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	ClickTransId      string                 `protobuf:"bytes,1,opt,name=click_trans_id,json=clickTransId,proto3" json:"click_trans_id,omitempty"`
+	ServiceId         string                 `protobuf:"bytes,2,opt,name=service_id,json=serviceId,proto3" json:"service_id,omitempty"`
+	ClickPaydocId     string                 `protobuf:"bytes,3,opt,name=click_paydoc_id,json=clickPaydocId,proto3" json:"click_paydoc_id,omitempty"`
+	MerchantTransId   string                 `protobuf:"bytes,4,opt,name=merchant_trans_id,json=merchantTransId,proto3" json:"merchant_trans_id,omitempty"`
+	MerchantPrepareId string                 `protobuf:"bytes,5,opt,name=merchant_prepare_id,json=merchantPrepareId,proto3" json:"merchant_prepare_id,omitempty"`
+	Amount            string                 `protobuf:"bytes,6,opt,name=amount,proto3" json:"amount,omitempty"`
+	Action            string                 `protobuf:"bytes,7,opt,name=action,proto3" json:"action,omitempty"`
+	Error             string                 `protobuf:"bytes,8,opt,name=error,proto3" json:"error,omitempty"`
+	ErrorNote         string                 `protobuf:"bytes,9,opt,name=error_note,json=errorNote,proto3" json:"error_note,omitempty"`
+	SignTime          string                 `protobuf:"bytes,10,opt,name=sign_time,json=signTime,proto3" json:"sign_time,omitempty"`
+	SignString        string                 `protobuf:"bytes,11,opt,name=sign_string,json=signString,proto3" json:"sign_string,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *HandleClickCompleteRequest) Reset() {
+	*x = HandleClickCompleteRequest{}
+	mi := &file_payment_v1_payment_service_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HandleClickCompleteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HandleClickCompleteRequest) ProtoMessage() {}
+
+func (x *HandleClickCompleteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_service_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HandleClickCompleteRequest.ProtoReflect.Descriptor instead.
+func (*HandleClickCompleteRequest) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *HandleClickCompleteRequest) GetClickTransId() string {
+	if x != nil {
+		return x.ClickTransId
+	}
+	return ""
+}
+
+func (x *HandleClickCompleteRequest) GetServiceId() string {
+	if x != nil {
+		return x.ServiceId
+	}
+	return ""
+}
+
+func (x *HandleClickCompleteRequest) GetClickPaydocId() string {
+	if x != nil {
+		return x.ClickPaydocId
+	}
+	return ""
+}
+
+func (x *HandleClickCompleteRequest) GetMerchantTransId() string {
+	if x != nil {
+		return x.MerchantTransId
+	}
+	return ""
+}
+
+func (x *HandleClickCompleteRequest) GetMerchantPrepareId() string {
+	if x != nil {
+		return x.MerchantPrepareId
+	}
+	return ""
+}
+
+func (x *HandleClickCompleteRequest) GetAmount() string {
+	if x != nil {
+		return x.Amount
+	}
+	return ""
+}
+
+func (x *HandleClickCompleteRequest) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *HandleClickCompleteRequest) GetError() string {
+	if x != nil {
+		return x.Error
+	}
+	return ""
+}
+
+func (x *HandleClickCompleteRequest) GetErrorNote() string {
+	if x != nil {
+		return x.ErrorNote
+	}
+	return ""
+}
+
+func (x *HandleClickCompleteRequest) GetSignTime() string {
+	if x != nil {
+		return x.SignTime
+	}
+	return ""
+}
+
+func (x *HandleClickCompleteRequest) GetSignString() string {
+	if x != nil {
+		return x.SignString
+	}
+	return ""
+}
+
+type HandleClickCompleteResponse struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	ClickTransId      *int64                 `protobuf:"varint,1,opt,name=click_trans_id,json=clickTransId,proto3,oneof" json:"click_trans_id,omitempty"`
+	MerchantTransId   string                 `protobuf:"bytes,2,opt,name=merchant_trans_id,json=merchantTransId,proto3" json:"merchant_trans_id,omitempty"`
+	MerchantPrepareId string                 `protobuf:"bytes,3,opt,name=merchant_prepare_id,json=merchantPrepareId,proto3" json:"merchant_prepare_id,omitempty"`
+	MerchantConfirmId string                 `protobuf:"bytes,4,opt,name=merchant_confirm_id,json=merchantConfirmId,proto3" json:"merchant_confirm_id,omitempty"`
+	Error             int32                  `protobuf:"varint,5,opt,name=error,proto3" json:"error,omitempty"`
+	ErrorNote         string                 `protobuf:"bytes,6,opt,name=error_note,json=errorNote,proto3" json:"error_note,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *HandleClickCompleteResponse) Reset() {
+	*x = HandleClickCompleteResponse{}
+	mi := &file_payment_v1_payment_service_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HandleClickCompleteResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HandleClickCompleteResponse) ProtoMessage() {}
+
+func (x *HandleClickCompleteResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_service_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HandleClickCompleteResponse.ProtoReflect.Descriptor instead.
+func (*HandleClickCompleteResponse) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_service_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *HandleClickCompleteResponse) GetClickTransId() int64 {
+	if x != nil && x.ClickTransId != nil {
+		return *x.ClickTransId
+	}
+	return 0
+}
+
+func (x *HandleClickCompleteResponse) GetMerchantTransId() string {
+	if x != nil {
+		return x.MerchantTransId
+	}
+	return ""
+}
+
+func (x *HandleClickCompleteResponse) GetMerchantPrepareId() string {
+	if x != nil {
+		return x.MerchantPrepareId
+	}
+	return ""
+}
+
+func (x *HandleClickCompleteResponse) GetMerchantConfirmId() string {
+	if x != nil {
+		return x.MerchantConfirmId
+	}
+	return ""
+}
+
+func (x *HandleClickCompleteResponse) GetError() int32 {
+	if x != nil {
+		return x.Error
+	}
+	return 0
+}
+
+func (x *HandleClickCompleteResponse) GetErrorNote() string {
+	if x != nil {
+		return x.ErrorNote
+	}
+	return ""
+}
+
 var File_payment_v1_payment_service_proto protoreflect.FileDescriptor
 
 const file_payment_v1_payment_service_proto_rawDesc = "" +
 	"\n" +
 	" payment/v1/payment_service.proto\x12\n" +
-	"payment.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe7\x02\n" +
+	"payment.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa0\x03\n" +
 	"\aPayment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\tR\aorderId\x12\x16\n" +
@@ -512,7 +1215,9 @@ const file_payment_v1_payment_service_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"7\n" +
+	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x127\n" +
+	"\bprovider\x18\n" +
+	" \x01(\x0e2\x1b.payment.v1.PaymentProviderR\bprovider\"7\n" +
 	"\x1aGetPaymentByOrderIDRequest\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\"L\n" +
 	"\x1bGetPaymentByOrderIDResponse\x12-\n" +
@@ -524,20 +1229,94 @@ const file_payment_v1_payment_service_proto_rawDesc = "" +
 	"\abalance\x18\x02 \x01(\x03R\abalance\"\x1d\n" +
 	"\x1bCheckLedgerIntegrityRequest\":\n" +
 	"\x1cCheckLedgerIntegrityResponse\x12\x1a\n" +
-	"\bbalanced\x18\x01 \x01(\bR\bbalanced*\x85\x01\n" +
+	"\bbalanced\x18\x01 \x01(\bR\bbalanced\"\xa0\x01\n" +
+	"\x19CreateCheckoutLinkRequest\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\x03R\x06userId\x127\n" +
+	"\bprovider\x18\x03 \x01(\x0e2\x1b.payment.v1.PaymentProviderR\bprovider\x12\x16\n" +
+	"\x06locale\x18\x04 \x01(\tR\x06locale\"\x93\x01\n" +
+	"\x1aCreateCheckoutLinkResponse\x12\x19\n" +
+	"\border_id\x18\x01 \x01(\tR\aorderId\x127\n" +
+	"\bprovider\x18\x02 \x01(\x0e2\x1b.payment.v1.PaymentProviderR\bprovider\x12!\n" +
+	"\fcheckout_url\x18\x03 \x01(\tR\vcheckoutUrl\"X\n" +
+	"\x15HandlePaymeRPCRequest\x12$\n" +
+	"\rauthorization\x18\x01 \x01(\tR\rauthorization\x12\x19\n" +
+	"\braw_body\x18\x02 \x01(\fR\arawBody\"3\n" +
+	"\x16HandlePaymeRPCResponse\x12\x19\n" +
+	"\braw_body\x18\x01 \x01(\fR\arawBody\"\x87\x03\n" +
+	"\x19HandleClickPrepareRequest\x12$\n" +
+	"\x0eclick_trans_id\x18\x01 \x01(\tR\fclickTransId\x12\x1d\n" +
+	"\n" +
+	"service_id\x18\x02 \x01(\tR\tserviceId\x12&\n" +
+	"\x0fclick_paydoc_id\x18\x03 \x01(\tR\rclickPaydocId\x12*\n" +
+	"\x11merchant_trans_id\x18\x04 \x01(\tR\x0fmerchantTransId\x12.\n" +
+	"\x13merchant_prepare_id\x18\x05 \x01(\tR\x11merchantPrepareId\x12\x16\n" +
+	"\x06amount\x18\x06 \x01(\tR\x06amount\x12\x16\n" +
+	"\x06action\x18\a \x01(\tR\x06action\x12\x14\n" +
+	"\x05error\x18\b \x01(\tR\x05error\x12\x1d\n" +
+	"\n" +
+	"error_note\x18\t \x01(\tR\terrorNote\x12\x1b\n" +
+	"\tsign_time\x18\n" +
+	" \x01(\tR\bsignTime\x12\x1f\n" +
+	"\vsign_string\x18\v \x01(\tR\n" +
+	"signString\"\x9b\x02\n" +
+	"\x1aHandleClickPrepareResponse\x12)\n" +
+	"\x0eclick_trans_id\x18\x01 \x01(\x03H\x00R\fclickTransId\x88\x01\x01\x12*\n" +
+	"\x11merchant_trans_id\x18\x02 \x01(\tR\x0fmerchantTransId\x12.\n" +
+	"\x13merchant_prepare_id\x18\x03 \x01(\tR\x11merchantPrepareId\x12.\n" +
+	"\x13merchant_confirm_id\x18\x04 \x01(\tR\x11merchantConfirmId\x12\x14\n" +
+	"\x05error\x18\x05 \x01(\x05R\x05error\x12\x1d\n" +
+	"\n" +
+	"error_note\x18\x06 \x01(\tR\terrorNoteB\x11\n" +
+	"\x0f_click_trans_id\"\x88\x03\n" +
+	"\x1aHandleClickCompleteRequest\x12$\n" +
+	"\x0eclick_trans_id\x18\x01 \x01(\tR\fclickTransId\x12\x1d\n" +
+	"\n" +
+	"service_id\x18\x02 \x01(\tR\tserviceId\x12&\n" +
+	"\x0fclick_paydoc_id\x18\x03 \x01(\tR\rclickPaydocId\x12*\n" +
+	"\x11merchant_trans_id\x18\x04 \x01(\tR\x0fmerchantTransId\x12.\n" +
+	"\x13merchant_prepare_id\x18\x05 \x01(\tR\x11merchantPrepareId\x12\x16\n" +
+	"\x06amount\x18\x06 \x01(\tR\x06amount\x12\x16\n" +
+	"\x06action\x18\a \x01(\tR\x06action\x12\x14\n" +
+	"\x05error\x18\b \x01(\tR\x05error\x12\x1d\n" +
+	"\n" +
+	"error_note\x18\t \x01(\tR\terrorNote\x12\x1b\n" +
+	"\tsign_time\x18\n" +
+	" \x01(\tR\bsignTime\x12\x1f\n" +
+	"\vsign_string\x18\v \x01(\tR\n" +
+	"signString\"\x9c\x02\n" +
+	"\x1bHandleClickCompleteResponse\x12)\n" +
+	"\x0eclick_trans_id\x18\x01 \x01(\x03H\x00R\fclickTransId\x88\x01\x01\x12*\n" +
+	"\x11merchant_trans_id\x18\x02 \x01(\tR\x0fmerchantTransId\x12.\n" +
+	"\x13merchant_prepare_id\x18\x03 \x01(\tR\x11merchantPrepareId\x12.\n" +
+	"\x13merchant_confirm_id\x18\x04 \x01(\tR\x11merchantConfirmId\x12\x14\n" +
+	"\x05error\x18\x05 \x01(\x05R\x05error\x12\x1d\n" +
+	"\n" +
+	"error_note\x18\x06 \x01(\tR\terrorNoteB\x11\n" +
+	"\x0f_click_trans_id*\xbf\x01\n" +
 	"\rPaymentStatus\x12\x1e\n" +
 	"\x1aPAYMENT_STATUS_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18PAYMENT_STATUS_COMPLETED\x10\x01\x12\x19\n" +
 	"\x15PAYMENT_STATUS_FAILED\x10\x02\x12\x1b\n" +
-	"\x17PAYMENT_STATUS_REFUNDED\x10\x03*y\n" +
+	"\x17PAYMENT_STATUS_REFUNDED\x10\x03\x12\x1a\n" +
+	"\x16PAYMENT_STATUS_PENDING\x10\x04\x12\x1c\n" +
+	"\x18PAYMENT_STATUS_CANCELLED\x10\x05*k\n" +
+	"\x0fPaymentProvider\x12 \n" +
+	"\x1cPAYMENT_PROVIDER_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16PAYMENT_PROVIDER_PAYME\x10\x01\x12\x1a\n" +
+	"\x16PAYMENT_PROVIDER_CLICK\x10\x02*y\n" +
 	"\rLedgerAccount\x12\x1e\n" +
 	"\x1aLEDGER_ACCOUNT_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fLEDGER_ACCOUNT_GATEWAY_CLEARING\x10\x01\x12#\n" +
-	"\x1fLEDGER_ACCOUNT_MERCHANT_REVENUE\x10\x022\xc2\x02\n" +
+	"\x1fLEDGER_ACCOUNT_MERCHANT_REVENUE\x10\x022\xcd\x05\n" +
 	"\x0ePaymentService\x12f\n" +
 	"\x13GetPaymentByOrderID\x12&.payment.v1.GetPaymentByOrderIDRequest\x1a'.payment.v1.GetPaymentByOrderIDResponse\x12]\n" +
 	"\x10GetLedgerBalance\x12#.payment.v1.GetLedgerBalanceRequest\x1a$.payment.v1.GetLedgerBalanceResponse\x12i\n" +
-	"\x14CheckLedgerIntegrity\x12'.payment.v1.CheckLedgerIntegrityRequest\x1a(.payment.v1.CheckLedgerIntegrityResponseBCZAgithub.com/Lama189/ecommerce-platform/gen/go/payment/v1;paymentv1b\x06proto3"
+	"\x14CheckLedgerIntegrity\x12'.payment.v1.CheckLedgerIntegrityRequest\x1a(.payment.v1.CheckLedgerIntegrityResponse\x12c\n" +
+	"\x12CreateCheckoutLink\x12%.payment.v1.CreateCheckoutLinkRequest\x1a&.payment.v1.CreateCheckoutLinkResponse\x12W\n" +
+	"\x0eHandlePaymeRPC\x12!.payment.v1.HandlePaymeRPCRequest\x1a\".payment.v1.HandlePaymeRPCResponse\x12c\n" +
+	"\x12HandleClickPrepare\x12%.payment.v1.HandleClickPrepareRequest\x1a&.payment.v1.HandleClickPrepareResponse\x12f\n" +
+	"\x13HandleClickComplete\x12&.payment.v1.HandleClickCompleteRequest\x1a'.payment.v1.HandleClickCompleteResponseBCZAgithub.com/Lama189/ecommerce-platform/gen/go/payment/v1;paymentv1b\x06proto3"
 
 var (
 	file_payment_v1_payment_service_proto_rawDescOnce sync.Once
@@ -551,38 +1330,58 @@ func file_payment_v1_payment_service_proto_rawDescGZIP() []byte {
 	return file_payment_v1_payment_service_proto_rawDescData
 }
 
-var file_payment_v1_payment_service_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_payment_v1_payment_service_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_payment_v1_payment_service_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_payment_v1_payment_service_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_payment_v1_payment_service_proto_goTypes = []any{
 	(PaymentStatus)(0),                   // 0: payment.v1.PaymentStatus
-	(LedgerAccount)(0),                   // 1: payment.v1.LedgerAccount
-	(*Payment)(nil),                      // 2: payment.v1.Payment
-	(*GetPaymentByOrderIDRequest)(nil),   // 3: payment.v1.GetPaymentByOrderIDRequest
-	(*GetPaymentByOrderIDResponse)(nil),  // 4: payment.v1.GetPaymentByOrderIDResponse
-	(*GetLedgerBalanceRequest)(nil),      // 5: payment.v1.GetLedgerBalanceRequest
-	(*GetLedgerBalanceResponse)(nil),     // 6: payment.v1.GetLedgerBalanceResponse
-	(*CheckLedgerIntegrityRequest)(nil),  // 7: payment.v1.CheckLedgerIntegrityRequest
-	(*CheckLedgerIntegrityResponse)(nil), // 8: payment.v1.CheckLedgerIntegrityResponse
-	(*timestamppb.Timestamp)(nil),        // 9: google.protobuf.Timestamp
+	(PaymentProvider)(0),                 // 1: payment.v1.PaymentProvider
+	(LedgerAccount)(0),                   // 2: payment.v1.LedgerAccount
+	(*Payment)(nil),                      // 3: payment.v1.Payment
+	(*GetPaymentByOrderIDRequest)(nil),   // 4: payment.v1.GetPaymentByOrderIDRequest
+	(*GetPaymentByOrderIDResponse)(nil),  // 5: payment.v1.GetPaymentByOrderIDResponse
+	(*GetLedgerBalanceRequest)(nil),      // 6: payment.v1.GetLedgerBalanceRequest
+	(*GetLedgerBalanceResponse)(nil),     // 7: payment.v1.GetLedgerBalanceResponse
+	(*CheckLedgerIntegrityRequest)(nil),  // 8: payment.v1.CheckLedgerIntegrityRequest
+	(*CheckLedgerIntegrityResponse)(nil), // 9: payment.v1.CheckLedgerIntegrityResponse
+	(*CreateCheckoutLinkRequest)(nil),    // 10: payment.v1.CreateCheckoutLinkRequest
+	(*CreateCheckoutLinkResponse)(nil),   // 11: payment.v1.CreateCheckoutLinkResponse
+	(*HandlePaymeRPCRequest)(nil),        // 12: payment.v1.HandlePaymeRPCRequest
+	(*HandlePaymeRPCResponse)(nil),       // 13: payment.v1.HandlePaymeRPCResponse
+	(*HandleClickPrepareRequest)(nil),    // 14: payment.v1.HandleClickPrepareRequest
+	(*HandleClickPrepareResponse)(nil),   // 15: payment.v1.HandleClickPrepareResponse
+	(*HandleClickCompleteRequest)(nil),   // 16: payment.v1.HandleClickCompleteRequest
+	(*HandleClickCompleteResponse)(nil),  // 17: payment.v1.HandleClickCompleteResponse
+	(*timestamppb.Timestamp)(nil),        // 18: google.protobuf.Timestamp
 }
 var file_payment_v1_payment_service_proto_depIdxs = []int32{
-	0, // 0: payment.v1.Payment.status:type_name -> payment.v1.PaymentStatus
-	9, // 1: payment.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
-	9, // 2: payment.v1.Payment.updated_at:type_name -> google.protobuf.Timestamp
-	2, // 3: payment.v1.GetPaymentByOrderIDResponse.payment:type_name -> payment.v1.Payment
-	1, // 4: payment.v1.GetLedgerBalanceRequest.account:type_name -> payment.v1.LedgerAccount
-	1, // 5: payment.v1.GetLedgerBalanceResponse.account:type_name -> payment.v1.LedgerAccount
-	3, // 6: payment.v1.PaymentService.GetPaymentByOrderID:input_type -> payment.v1.GetPaymentByOrderIDRequest
-	5, // 7: payment.v1.PaymentService.GetLedgerBalance:input_type -> payment.v1.GetLedgerBalanceRequest
-	7, // 8: payment.v1.PaymentService.CheckLedgerIntegrity:input_type -> payment.v1.CheckLedgerIntegrityRequest
-	4, // 9: payment.v1.PaymentService.GetPaymentByOrderID:output_type -> payment.v1.GetPaymentByOrderIDResponse
-	6, // 10: payment.v1.PaymentService.GetLedgerBalance:output_type -> payment.v1.GetLedgerBalanceResponse
-	8, // 11: payment.v1.PaymentService.CheckLedgerIntegrity:output_type -> payment.v1.CheckLedgerIntegrityResponse
-	9, // [9:12] is the sub-list for method output_type
-	6, // [6:9] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	0,  // 0: payment.v1.Payment.status:type_name -> payment.v1.PaymentStatus
+	18, // 1: payment.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
+	18, // 2: payment.v1.Payment.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 3: payment.v1.Payment.provider:type_name -> payment.v1.PaymentProvider
+	3,  // 4: payment.v1.GetPaymentByOrderIDResponse.payment:type_name -> payment.v1.Payment
+	2,  // 5: payment.v1.GetLedgerBalanceRequest.account:type_name -> payment.v1.LedgerAccount
+	2,  // 6: payment.v1.GetLedgerBalanceResponse.account:type_name -> payment.v1.LedgerAccount
+	1,  // 7: payment.v1.CreateCheckoutLinkRequest.provider:type_name -> payment.v1.PaymentProvider
+	1,  // 8: payment.v1.CreateCheckoutLinkResponse.provider:type_name -> payment.v1.PaymentProvider
+	4,  // 9: payment.v1.PaymentService.GetPaymentByOrderID:input_type -> payment.v1.GetPaymentByOrderIDRequest
+	6,  // 10: payment.v1.PaymentService.GetLedgerBalance:input_type -> payment.v1.GetLedgerBalanceRequest
+	8,  // 11: payment.v1.PaymentService.CheckLedgerIntegrity:input_type -> payment.v1.CheckLedgerIntegrityRequest
+	10, // 12: payment.v1.PaymentService.CreateCheckoutLink:input_type -> payment.v1.CreateCheckoutLinkRequest
+	12, // 13: payment.v1.PaymentService.HandlePaymeRPC:input_type -> payment.v1.HandlePaymeRPCRequest
+	14, // 14: payment.v1.PaymentService.HandleClickPrepare:input_type -> payment.v1.HandleClickPrepareRequest
+	16, // 15: payment.v1.PaymentService.HandleClickComplete:input_type -> payment.v1.HandleClickCompleteRequest
+	5,  // 16: payment.v1.PaymentService.GetPaymentByOrderID:output_type -> payment.v1.GetPaymentByOrderIDResponse
+	7,  // 17: payment.v1.PaymentService.GetLedgerBalance:output_type -> payment.v1.GetLedgerBalanceResponse
+	9,  // 18: payment.v1.PaymentService.CheckLedgerIntegrity:output_type -> payment.v1.CheckLedgerIntegrityResponse
+	11, // 19: payment.v1.PaymentService.CreateCheckoutLink:output_type -> payment.v1.CreateCheckoutLinkResponse
+	13, // 20: payment.v1.PaymentService.HandlePaymeRPC:output_type -> payment.v1.HandlePaymeRPCResponse
+	15, // 21: payment.v1.PaymentService.HandleClickPrepare:output_type -> payment.v1.HandleClickPrepareResponse
+	17, // 22: payment.v1.PaymentService.HandleClickComplete:output_type -> payment.v1.HandleClickCompleteResponse
+	16, // [16:23] is the sub-list for method output_type
+	9,  // [9:16] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_payment_v1_payment_service_proto_init() }
@@ -590,13 +1389,15 @@ func file_payment_v1_payment_service_proto_init() {
 	if File_payment_v1_payment_service_proto != nil {
 		return
 	}
+	file_payment_v1_payment_service_proto_msgTypes[12].OneofWrappers = []any{}
+	file_payment_v1_payment_service_proto_msgTypes[14].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_payment_v1_payment_service_proto_rawDesc), len(file_payment_v1_payment_service_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   7,
+			NumEnums:      3,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -50,7 +50,7 @@ func (s *stubProductUC) AdjustStock(context.Context, string, int32) (*product.Pr
 
 type stubOrderUC struct{}
 
-func (s *stubOrderUC) CreateOrder(context.Context, int64, []order.OrderItemInput) (*order.OrderDTO, error) {
+func (s *stubOrderUC) CreateOrder(context.Context, int64, []order.OrderItemInput, string) (*order.OrderDTO, error) {
 	return &order.OrderDTO{ID: "o1"}, nil
 }
 func (s *stubOrderUC) GetOrder(context.Context, string, int64) (*order.OrderDTO, error) {
@@ -70,6 +70,18 @@ func (s *stubPaymentUC) GetLedgerBalance(context.Context, paymentv1.LedgerAccoun
 }
 func (s *stubPaymentUC) CheckLedgerIntegrity(context.Context) (*payment.LedgerIntegrityDTO, error) {
 	return &payment.LedgerIntegrityDTO{Balanced: true}, nil
+}
+func (s *stubPaymentUC) CreateCheckoutLink(context.Context, int64, payment.CheckoutRequestDTO) (*payment.CheckoutResponseDTO, error) {
+	return &payment.CheckoutResponseDTO{OrderID: "o1", Provider: "payme", CheckoutURL: "https://checkout.paycom.uz/abc"}, nil
+}
+func (s *stubPaymentUC) HandlePaymeRPC(context.Context, string, []byte) ([]byte, error) {
+	return []byte(`{"id":1,"result":{"allow":true}}`), nil
+}
+func (s *stubPaymentUC) HandleClickPrepare(context.Context, payment.ClickFormDTO) (*payment.ClickResponseDTO, error) {
+	return &payment.ClickResponseDTO{Error: 0, ErrorNote: "Success"}, nil
+}
+func (s *stubPaymentUC) HandleClickComplete(context.Context, payment.ClickFormDTO) (*payment.ClickResponseDTO, error) {
+	return &payment.ClickResponseDTO{Error: 0, ErrorNote: "Success"}, nil
 }
 
 type stubLimiter struct {

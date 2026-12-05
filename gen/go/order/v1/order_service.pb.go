@@ -80,6 +80,116 @@ func (OrderStatus) EnumDescriptor() ([]byte, []int) {
 	return file_order_v1_order_service_proto_rawDescGZIP(), []int{0}
 }
 
+type PaymentMethod int32
+
+const (
+	PaymentMethod_PAYMENT_METHOD_UNSPECIFIED PaymentMethod = 0
+	PaymentMethod_PAYMENT_METHOD_CASH        PaymentMethod = 1
+	PaymentMethod_PAYMENT_METHOD_PAYME       PaymentMethod = 2
+	PaymentMethod_PAYMENT_METHOD_CLICK       PaymentMethod = 3
+	PaymentMethod_PAYMENT_METHOD_TRANSFER    PaymentMethod = 4
+)
+
+// Enum value maps for PaymentMethod.
+var (
+	PaymentMethod_name = map[int32]string{
+		0: "PAYMENT_METHOD_UNSPECIFIED",
+		1: "PAYMENT_METHOD_CASH",
+		2: "PAYMENT_METHOD_PAYME",
+		3: "PAYMENT_METHOD_CLICK",
+		4: "PAYMENT_METHOD_TRANSFER",
+	}
+	PaymentMethod_value = map[string]int32{
+		"PAYMENT_METHOD_UNSPECIFIED": 0,
+		"PAYMENT_METHOD_CASH":        1,
+		"PAYMENT_METHOD_PAYME":       2,
+		"PAYMENT_METHOD_CLICK":       3,
+		"PAYMENT_METHOD_TRANSFER":    4,
+	}
+)
+
+func (x PaymentMethod) Enum() *PaymentMethod {
+	p := new(PaymentMethod)
+	*p = x
+	return p
+}
+
+func (x PaymentMethod) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PaymentMethod) Descriptor() protoreflect.EnumDescriptor {
+	return file_order_v1_order_service_proto_enumTypes[1].Descriptor()
+}
+
+func (PaymentMethod) Type() protoreflect.EnumType {
+	return &file_order_v1_order_service_proto_enumTypes[1]
+}
+
+func (x PaymentMethod) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PaymentMethod.Descriptor instead.
+func (PaymentMethod) EnumDescriptor() ([]byte, []int) {
+	return file_order_v1_order_service_proto_rawDescGZIP(), []int{1}
+}
+
+type PaymentStatus int32
+
+const (
+	PaymentStatus_PAYMENT_STATUS_UNSPECIFIED PaymentStatus = 0
+	PaymentStatus_PAYMENT_STATUS_UNPAID      PaymentStatus = 1
+	PaymentStatus_PAYMENT_STATUS_PENDING     PaymentStatus = 2
+	PaymentStatus_PAYMENT_STATUS_PAID        PaymentStatus = 3
+	PaymentStatus_PAYMENT_STATUS_REFUNDED    PaymentStatus = 4
+)
+
+// Enum value maps for PaymentStatus.
+var (
+	PaymentStatus_name = map[int32]string{
+		0: "PAYMENT_STATUS_UNSPECIFIED",
+		1: "PAYMENT_STATUS_UNPAID",
+		2: "PAYMENT_STATUS_PENDING",
+		3: "PAYMENT_STATUS_PAID",
+		4: "PAYMENT_STATUS_REFUNDED",
+	}
+	PaymentStatus_value = map[string]int32{
+		"PAYMENT_STATUS_UNSPECIFIED": 0,
+		"PAYMENT_STATUS_UNPAID":      1,
+		"PAYMENT_STATUS_PENDING":     2,
+		"PAYMENT_STATUS_PAID":        3,
+		"PAYMENT_STATUS_REFUNDED":    4,
+	}
+)
+
+func (x PaymentStatus) Enum() *PaymentStatus {
+	p := new(PaymentStatus)
+	*p = x
+	return p
+}
+
+func (x PaymentStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PaymentStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_order_v1_order_service_proto_enumTypes[2].Descriptor()
+}
+
+func (PaymentStatus) Type() protoreflect.EnumType {
+	return &file_order_v1_order_service_proto_enumTypes[2]
+}
+
+func (x PaymentStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PaymentStatus.Descriptor instead.
+func (PaymentStatus) EnumDescriptor() ([]byte, []int) {
+	return file_order_v1_order_service_proto_rawDescGZIP(), []int{2}
+}
+
 type OrderItemInput struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
@@ -136,6 +246,7 @@ type CreateOrderRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	Items         []*OrderItemInput      `protobuf:"bytes,2,rep,name=items,proto3" json:"items,omitempty"`
+	PaymentMethod PaymentMethod          `protobuf:"varint,3,opt,name=payment_method,json=paymentMethod,proto3,enum=order.v1.PaymentMethod" json:"payment_method,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -182,6 +293,13 @@ func (x *CreateOrderRequest) GetItems() []*OrderItemInput {
 		return x.Items
 	}
 	return nil
+}
+
+func (x *CreateOrderRequest) GetPaymentMethod() PaymentMethod {
+	if x != nil {
+		return x.PaymentMethod
+	}
+	return PaymentMethod_PAYMENT_METHOD_UNSPECIFIED
 }
 
 type CreateOrderResponse struct {
@@ -280,6 +398,190 @@ func (x *GetOrderRequest) GetUserId() int64 {
 	return 0
 }
 
+type GetOrderForPaymentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetOrderForPaymentRequest) Reset() {
+	*x = GetOrderForPaymentRequest{}
+	mi := &file_order_v1_order_service_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOrderForPaymentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOrderForPaymentRequest) ProtoMessage() {}
+
+func (x *GetOrderForPaymentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_order_v1_order_service_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOrderForPaymentRequest.ProtoReflect.Descriptor instead.
+func (*GetOrderForPaymentRequest) Descriptor() ([]byte, []int) {
+	return file_order_v1_order_service_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *GetOrderForPaymentRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type GetOrderForPaymentResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Order         *Order                 `protobuf:"bytes,1,opt,name=order,proto3" json:"order,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetOrderForPaymentResponse) Reset() {
+	*x = GetOrderForPaymentResponse{}
+	mi := &file_order_v1_order_service_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOrderForPaymentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOrderForPaymentResponse) ProtoMessage() {}
+
+func (x *GetOrderForPaymentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_order_v1_order_service_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOrderForPaymentResponse.ProtoReflect.Descriptor instead.
+func (*GetOrderForPaymentResponse) Descriptor() ([]byte, []int) {
+	return file_order_v1_order_service_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetOrderForPaymentResponse) GetOrder() *Order {
+	if x != nil {
+		return x.Order
+	}
+	return nil
+}
+
+type MarkOrderPaidRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	PaymentRef    string                 `protobuf:"bytes,2,opt,name=payment_ref,json=paymentRef,proto3" json:"payment_ref,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MarkOrderPaidRequest) Reset() {
+	*x = MarkOrderPaidRequest{}
+	mi := &file_order_v1_order_service_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MarkOrderPaidRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MarkOrderPaidRequest) ProtoMessage() {}
+
+func (x *MarkOrderPaidRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_order_v1_order_service_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MarkOrderPaidRequest.ProtoReflect.Descriptor instead.
+func (*MarkOrderPaidRequest) Descriptor() ([]byte, []int) {
+	return file_order_v1_order_service_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *MarkOrderPaidRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *MarkOrderPaidRequest) GetPaymentRef() string {
+	if x != nil {
+		return x.PaymentRef
+	}
+	return ""
+}
+
+type MarkOrderPaidResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Order         *Order                 `protobuf:"bytes,1,opt,name=order,proto3" json:"order,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MarkOrderPaidResponse) Reset() {
+	*x = MarkOrderPaidResponse{}
+	mi := &file_order_v1_order_service_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MarkOrderPaidResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MarkOrderPaidResponse) ProtoMessage() {}
+
+func (x *MarkOrderPaidResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_order_v1_order_service_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MarkOrderPaidResponse.ProtoReflect.Descriptor instead.
+func (*MarkOrderPaidResponse) Descriptor() ([]byte, []int) {
+	return file_order_v1_order_service_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *MarkOrderPaidResponse) GetOrder() *Order {
+	if x != nil {
+		return x.Order
+	}
+	return nil
+}
+
 type GetOrderResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Order         *Order                 `protobuf:"bytes,1,opt,name=order,proto3" json:"order,omitempty"`
@@ -289,7 +591,7 @@ type GetOrderResponse struct {
 
 func (x *GetOrderResponse) Reset() {
 	*x = GetOrderResponse{}
-	mi := &file_order_v1_order_service_proto_msgTypes[4]
+	mi := &file_order_v1_order_service_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -301,7 +603,7 @@ func (x *GetOrderResponse) String() string {
 func (*GetOrderResponse) ProtoMessage() {}
 
 func (x *GetOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_service_proto_msgTypes[4]
+	mi := &file_order_v1_order_service_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -314,7 +616,7 @@ func (x *GetOrderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOrderResponse.ProtoReflect.Descriptor instead.
 func (*GetOrderResponse) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_service_proto_rawDescGZIP(), []int{4}
+	return file_order_v1_order_service_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetOrderResponse) GetOrder() *Order {
@@ -335,7 +637,7 @@ type ListOrdersRequest struct {
 
 func (x *ListOrdersRequest) Reset() {
 	*x = ListOrdersRequest{}
-	mi := &file_order_v1_order_service_proto_msgTypes[5]
+	mi := &file_order_v1_order_service_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -347,7 +649,7 @@ func (x *ListOrdersRequest) String() string {
 func (*ListOrdersRequest) ProtoMessage() {}
 
 func (x *ListOrdersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_service_proto_msgTypes[5]
+	mi := &file_order_v1_order_service_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -360,7 +662,7 @@ func (x *ListOrdersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOrdersRequest.ProtoReflect.Descriptor instead.
 func (*ListOrdersRequest) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_service_proto_rawDescGZIP(), []int{5}
+	return file_order_v1_order_service_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListOrdersRequest) GetUserId() int64 {
@@ -391,13 +693,16 @@ type OrderItem struct {
 	ProductName   string                 `protobuf:"bytes,3,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
 	Quantity      int32                  `protobuf:"varint,4,opt,name=quantity,proto3" json:"quantity,omitempty"`
 	UnitPrice     int64                  `protobuf:"varint,5,opt,name=unit_price,json=unitPrice,proto3" json:"unit_price,omitempty"`
+	Ikpu          string                 `protobuf:"bytes,6,opt,name=ikpu,proto3" json:"ikpu,omitempty"`
+	PackageCode   string                 `protobuf:"bytes,7,opt,name=package_code,json=packageCode,proto3" json:"package_code,omitempty"`
+	VatPercent    int32                  `protobuf:"varint,8,opt,name=vat_percent,json=vatPercent,proto3" json:"vat_percent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *OrderItem) Reset() {
 	*x = OrderItem{}
-	mi := &file_order_v1_order_service_proto_msgTypes[6]
+	mi := &file_order_v1_order_service_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -409,7 +714,7 @@ func (x *OrderItem) String() string {
 func (*OrderItem) ProtoMessage() {}
 
 func (x *OrderItem) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_service_proto_msgTypes[6]
+	mi := &file_order_v1_order_service_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -422,7 +727,7 @@ func (x *OrderItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OrderItem.ProtoReflect.Descriptor instead.
 func (*OrderItem) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_service_proto_rawDescGZIP(), []int{6}
+	return file_order_v1_order_service_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *OrderItem) GetId() string {
@@ -460,24 +765,50 @@ func (x *OrderItem) GetUnitPrice() int64 {
 	return 0
 }
 
+func (x *OrderItem) GetIkpu() string {
+	if x != nil {
+		return x.Ikpu
+	}
+	return ""
+}
+
+func (x *OrderItem) GetPackageCode() string {
+	if x != nil {
+		return x.PackageCode
+	}
+	return ""
+}
+
+func (x *OrderItem) GetVatPercent() int32 {
+	if x != nil {
+		return x.VatPercent
+	}
+	return 0
+}
+
 type Order struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	UserId        int64                  `protobuf:"varint,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Status        OrderStatus            `protobuf:"varint,3,opt,name=status,proto3,enum=order.v1.OrderStatus" json:"status,omitempty"`
-	TotalAmount   int64                  `protobuf:"varint,4,opt,name=total_amount,json=totalAmount,proto3" json:"total_amount,omitempty"`
-	Currency      string                 `protobuf:"bytes,5,opt,name=currency,proto3" json:"currency,omitempty"`
-	FailureReason string                 `protobuf:"bytes,6,opt,name=failure_reason,json=failureReason,proto3" json:"failure_reason,omitempty"`
-	Items         []*OrderItem           `protobuf:"bytes,7,rep,name=items,proto3" json:"items,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId          int64                  `protobuf:"varint,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Status          OrderStatus            `protobuf:"varint,3,opt,name=status,proto3,enum=order.v1.OrderStatus" json:"status,omitempty"`
+	TotalAmount     int64                  `protobuf:"varint,4,opt,name=total_amount,json=totalAmount,proto3" json:"total_amount,omitempty"`
+	Currency        string                 `protobuf:"bytes,5,opt,name=currency,proto3" json:"currency,omitempty"`
+	FailureReason   string                 `protobuf:"bytes,6,opt,name=failure_reason,json=failureReason,proto3" json:"failure_reason,omitempty"`
+	Items           []*OrderItem           `protobuf:"bytes,7,rep,name=items,proto3" json:"items,omitempty"`
+	CreatedAt       *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt       *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	PaymentMethod   PaymentMethod          `protobuf:"varint,10,opt,name=payment_method,json=paymentMethod,proto3,enum=order.v1.PaymentMethod" json:"payment_method,omitempty"`
+	PaymentStatus   PaymentStatus          `protobuf:"varint,11,opt,name=payment_status,json=paymentStatus,proto3,enum=order.v1.PaymentStatus" json:"payment_status,omitempty"`
+	PaymentProvider string                 `protobuf:"bytes,12,opt,name=payment_provider,json=paymentProvider,proto3" json:"payment_provider,omitempty"`
+	PaymentRef      string                 `protobuf:"bytes,13,opt,name=payment_ref,json=paymentRef,proto3" json:"payment_ref,omitempty"`
+	PaidAt          *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=paid_at,json=paidAt,proto3" json:"paid_at,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Order) Reset() {
 	*x = Order{}
-	mi := &file_order_v1_order_service_proto_msgTypes[7]
+	mi := &file_order_v1_order_service_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -489,7 +820,7 @@ func (x *Order) String() string {
 func (*Order) ProtoMessage() {}
 
 func (x *Order) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_service_proto_msgTypes[7]
+	mi := &file_order_v1_order_service_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -502,7 +833,7 @@ func (x *Order) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Order.ProtoReflect.Descriptor instead.
 func (*Order) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_service_proto_rawDescGZIP(), []int{7}
+	return file_order_v1_order_service_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *Order) GetId() string {
@@ -568,6 +899,41 @@ func (x *Order) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Order) GetPaymentMethod() PaymentMethod {
+	if x != nil {
+		return x.PaymentMethod
+	}
+	return PaymentMethod_PAYMENT_METHOD_UNSPECIFIED
+}
+
+func (x *Order) GetPaymentStatus() PaymentStatus {
+	if x != nil {
+		return x.PaymentStatus
+	}
+	return PaymentStatus_PAYMENT_STATUS_UNSPECIFIED
+}
+
+func (x *Order) GetPaymentProvider() string {
+	if x != nil {
+		return x.PaymentProvider
+	}
+	return ""
+}
+
+func (x *Order) GetPaymentRef() string {
+	if x != nil {
+		return x.PaymentRef
+	}
+	return ""
+}
+
+func (x *Order) GetPaidAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PaidAt
+	}
+	return nil
+}
+
 type ListOrdersResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Orders        []*Order               `protobuf:"bytes,1,rep,name=orders,proto3" json:"orders,omitempty"`
@@ -581,7 +947,7 @@ type ListOrdersResponse struct {
 
 func (x *ListOrdersResponse) Reset() {
 	*x = ListOrdersResponse{}
-	mi := &file_order_v1_order_service_proto_msgTypes[8]
+	mi := &file_order_v1_order_service_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -593,7 +959,7 @@ func (x *ListOrdersResponse) String() string {
 func (*ListOrdersResponse) ProtoMessage() {}
 
 func (x *ListOrdersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_order_v1_order_service_proto_msgTypes[8]
+	mi := &file_order_v1_order_service_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -606,7 +972,7 @@ func (x *ListOrdersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOrdersResponse.ProtoReflect.Descriptor instead.
 func (*ListOrdersResponse) Descriptor() ([]byte, []int) {
-	return file_order_v1_order_service_proto_rawDescGZIP(), []int{8}
+	return file_order_v1_order_service_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListOrdersResponse) GetOrders() []*Order {
@@ -652,21 +1018,32 @@ const file_order_v1_order_service_proto_rawDesc = "" +
 	"\x0eOrderItemInput\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\x12\x1a\n" +
-	"\bquantity\x18\x02 \x01(\x05R\bquantity\"]\n" +
+	"\bquantity\x18\x02 \x01(\x05R\bquantity\"\x9d\x01\n" +
 	"\x12CreateOrderRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12.\n" +
-	"\x05items\x18\x02 \x03(\v2\x18.order.v1.OrderItemInputR\x05items\"<\n" +
+	"\x05items\x18\x02 \x03(\v2\x18.order.v1.OrderItemInputR\x05items\x12>\n" +
+	"\x0epayment_method\x18\x03 \x01(\x0e2\x17.order.v1.PaymentMethodR\rpaymentMethod\"<\n" +
 	"\x13CreateOrderResponse\x12%\n" +
 	"\x05order\x18\x01 \x01(\v2\x0f.order.v1.OrderR\x05order\":\n" +
 	"\x0fGetOrderRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\x03R\x06userId\"9\n" +
+	"\auser_id\x18\x02 \x01(\x03R\x06userId\"+\n" +
+	"\x19GetOrderForPaymentRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"C\n" +
+	"\x1aGetOrderForPaymentResponse\x12%\n" +
+	"\x05order\x18\x01 \x01(\v2\x0f.order.v1.OrderR\x05order\"G\n" +
+	"\x14MarkOrderPaidRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
+	"\vpayment_ref\x18\x02 \x01(\tR\n" +
+	"paymentRef\">\n" +
+	"\x15MarkOrderPaidResponse\x12%\n" +
+	"\x05order\x18\x01 \x01(\v2\x0f.order.v1.OrderR\x05order\"9\n" +
 	"\x10GetOrderResponse\x12%\n" +
 	"\x05order\x18\x01 \x01(\v2\x0f.order.v1.OrderR\x05order\"T\n" +
 	"\x11ListOrdersRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\x12\n" +
 	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x12\n" +
-	"\x04size\x18\x03 \x01(\x05R\x04size\"\x98\x01\n" +
+	"\x04size\x18\x03 \x01(\x05R\x04size\"\xf0\x01\n" +
 	"\tOrderItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -674,7 +1051,11 @@ const file_order_v1_order_service_proto_rawDesc = "" +
 	"\fproduct_name\x18\x03 \x01(\tR\vproductName\x12\x1a\n" +
 	"\bquantity\x18\x04 \x01(\x05R\bquantity\x12\x1d\n" +
 	"\n" +
-	"unit_price\x18\x05 \x01(\x03R\tunitPrice\"\xe6\x02\n" +
+	"unit_price\x18\x05 \x01(\x03R\tunitPrice\x12\x12\n" +
+	"\x04ikpu\x18\x06 \x01(\tR\x04ikpu\x12!\n" +
+	"\fpackage_code\x18\a \x01(\tR\vpackageCode\x12\x1f\n" +
+	"\vvat_percent\x18\b \x01(\x05R\n" +
+	"vatPercent\"\xe7\x04\n" +
 	"\x05Order\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\x03R\x06userId\x12-\n" +
@@ -686,7 +1067,14 @@ const file_order_v1_order_service_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xad\x01\n" +
+	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12>\n" +
+	"\x0epayment_method\x18\n" +
+	" \x01(\x0e2\x17.order.v1.PaymentMethodR\rpaymentMethod\x12>\n" +
+	"\x0epayment_status\x18\v \x01(\x0e2\x17.order.v1.PaymentStatusR\rpaymentStatus\x12)\n" +
+	"\x10payment_provider\x18\f \x01(\tR\x0fpaymentProvider\x12\x1f\n" +
+	"\vpayment_ref\x18\r \x01(\tR\n" +
+	"paymentRef\x123\n" +
+	"\apaid_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\x06paidAt\"\xad\x01\n" +
 	"\x12ListOrdersResponse\x12'\n" +
 	"\x06orders\x18\x01 \x03(\v2\x0f.order.v1.OrderR\x06orders\x12\x12\n" +
 	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x12\n" +
@@ -700,12 +1088,26 @@ const file_order_v1_order_service_proto_rawDesc = "" +
 	"\x1bORDER_STATUS_STOCK_RESERVED\x10\x02\x12\x15\n" +
 	"\x11ORDER_STATUS_PAID\x10\x03\x12\x1a\n" +
 	"\x16ORDER_STATUS_CONFIRMED\x10\x04\x12\x1a\n" +
-	"\x16ORDER_STATUS_CANCELLED\x10\x052\xe6\x01\n" +
+	"\x16ORDER_STATUS_CANCELLED\x10\x05*\x99\x01\n" +
+	"\rPaymentMethod\x12\x1e\n" +
+	"\x1aPAYMENT_METHOD_UNSPECIFIED\x10\x00\x12\x17\n" +
+	"\x13PAYMENT_METHOD_CASH\x10\x01\x12\x18\n" +
+	"\x14PAYMENT_METHOD_PAYME\x10\x02\x12\x18\n" +
+	"\x14PAYMENT_METHOD_CLICK\x10\x03\x12\x1b\n" +
+	"\x17PAYMENT_METHOD_TRANSFER\x10\x04*\x9c\x01\n" +
+	"\rPaymentStatus\x12\x1e\n" +
+	"\x1aPAYMENT_STATUS_UNSPECIFIED\x10\x00\x12\x19\n" +
+	"\x15PAYMENT_STATUS_UNPAID\x10\x01\x12\x1a\n" +
+	"\x16PAYMENT_STATUS_PENDING\x10\x02\x12\x17\n" +
+	"\x13PAYMENT_STATUS_PAID\x10\x03\x12\x1b\n" +
+	"\x17PAYMENT_STATUS_REFUNDED\x10\x042\x99\x03\n" +
 	"\fOrderService\x12J\n" +
 	"\vCreateOrder\x12\x1c.order.v1.CreateOrderRequest\x1a\x1d.order.v1.CreateOrderResponse\x12A\n" +
-	"\bGetOrder\x12\x19.order.v1.GetOrderRequest\x1a\x1a.order.v1.GetOrderResponse\x12G\n" +
+	"\bGetOrder\x12\x19.order.v1.GetOrderRequest\x1a\x1a.order.v1.GetOrderResponse\x12_\n" +
+	"\x12GetOrderForPayment\x12#.order.v1.GetOrderForPaymentRequest\x1a$.order.v1.GetOrderForPaymentResponse\x12G\n" +
 	"\n" +
-	"ListOrders\x12\x1b.order.v1.ListOrdersRequest\x1a\x1c.order.v1.ListOrdersResponseB?Z=github.com/Lama189/ecommerce-platform/gen/go/order/v1;orderv1b\x06proto3"
+	"ListOrders\x12\x1b.order.v1.ListOrdersRequest\x1a\x1c.order.v1.ListOrdersResponse\x12P\n" +
+	"\rMarkOrderPaid\x12\x1e.order.v1.MarkOrderPaidRequest\x1a\x1f.order.v1.MarkOrderPaidResponseB?Z=github.com/Lama189/ecommerce-platform/gen/go/order/v1;orderv1b\x06proto3"
 
 var (
 	file_order_v1_order_service_proto_rawDescOnce sync.Once
@@ -719,41 +1121,57 @@ func file_order_v1_order_service_proto_rawDescGZIP() []byte {
 	return file_order_v1_order_service_proto_rawDescData
 }
 
-var file_order_v1_order_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_order_v1_order_service_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_order_v1_order_service_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_order_v1_order_service_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_order_v1_order_service_proto_goTypes = []any{
-	(OrderStatus)(0),              // 0: order.v1.OrderStatus
-	(*OrderItemInput)(nil),        // 1: order.v1.OrderItemInput
-	(*CreateOrderRequest)(nil),    // 2: order.v1.CreateOrderRequest
-	(*CreateOrderResponse)(nil),   // 3: order.v1.CreateOrderResponse
-	(*GetOrderRequest)(nil),       // 4: order.v1.GetOrderRequest
-	(*GetOrderResponse)(nil),      // 5: order.v1.GetOrderResponse
-	(*ListOrdersRequest)(nil),     // 6: order.v1.ListOrdersRequest
-	(*OrderItem)(nil),             // 7: order.v1.OrderItem
-	(*Order)(nil),                 // 8: order.v1.Order
-	(*ListOrdersResponse)(nil),    // 9: order.v1.ListOrdersResponse
-	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
+	(OrderStatus)(0),                   // 0: order.v1.OrderStatus
+	(PaymentMethod)(0),                 // 1: order.v1.PaymentMethod
+	(PaymentStatus)(0),                 // 2: order.v1.PaymentStatus
+	(*OrderItemInput)(nil),             // 3: order.v1.OrderItemInput
+	(*CreateOrderRequest)(nil),         // 4: order.v1.CreateOrderRequest
+	(*CreateOrderResponse)(nil),        // 5: order.v1.CreateOrderResponse
+	(*GetOrderRequest)(nil),            // 6: order.v1.GetOrderRequest
+	(*GetOrderForPaymentRequest)(nil),  // 7: order.v1.GetOrderForPaymentRequest
+	(*GetOrderForPaymentResponse)(nil), // 8: order.v1.GetOrderForPaymentResponse
+	(*MarkOrderPaidRequest)(nil),       // 9: order.v1.MarkOrderPaidRequest
+	(*MarkOrderPaidResponse)(nil),      // 10: order.v1.MarkOrderPaidResponse
+	(*GetOrderResponse)(nil),           // 11: order.v1.GetOrderResponse
+	(*ListOrdersRequest)(nil),          // 12: order.v1.ListOrdersRequest
+	(*OrderItem)(nil),                  // 13: order.v1.OrderItem
+	(*Order)(nil),                      // 14: order.v1.Order
+	(*ListOrdersResponse)(nil),         // 15: order.v1.ListOrdersResponse
+	(*timestamppb.Timestamp)(nil),      // 16: google.protobuf.Timestamp
 }
 var file_order_v1_order_service_proto_depIdxs = []int32{
-	1,  // 0: order.v1.CreateOrderRequest.items:type_name -> order.v1.OrderItemInput
-	8,  // 1: order.v1.CreateOrderResponse.order:type_name -> order.v1.Order
-	8,  // 2: order.v1.GetOrderResponse.order:type_name -> order.v1.Order
-	0,  // 3: order.v1.Order.status:type_name -> order.v1.OrderStatus
-	7,  // 4: order.v1.Order.items:type_name -> order.v1.OrderItem
-	10, // 5: order.v1.Order.created_at:type_name -> google.protobuf.Timestamp
-	10, // 6: order.v1.Order.updated_at:type_name -> google.protobuf.Timestamp
-	8,  // 7: order.v1.ListOrdersResponse.orders:type_name -> order.v1.Order
-	2,  // 8: order.v1.OrderService.CreateOrder:input_type -> order.v1.CreateOrderRequest
-	4,  // 9: order.v1.OrderService.GetOrder:input_type -> order.v1.GetOrderRequest
-	6,  // 10: order.v1.OrderService.ListOrders:input_type -> order.v1.ListOrdersRequest
-	3,  // 11: order.v1.OrderService.CreateOrder:output_type -> order.v1.CreateOrderResponse
-	5,  // 12: order.v1.OrderService.GetOrder:output_type -> order.v1.GetOrderResponse
-	9,  // 13: order.v1.OrderService.ListOrders:output_type -> order.v1.ListOrdersResponse
-	11, // [11:14] is the sub-list for method output_type
-	8,  // [8:11] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	3,  // 0: order.v1.CreateOrderRequest.items:type_name -> order.v1.OrderItemInput
+	1,  // 1: order.v1.CreateOrderRequest.payment_method:type_name -> order.v1.PaymentMethod
+	14, // 2: order.v1.CreateOrderResponse.order:type_name -> order.v1.Order
+	14, // 3: order.v1.GetOrderForPaymentResponse.order:type_name -> order.v1.Order
+	14, // 4: order.v1.MarkOrderPaidResponse.order:type_name -> order.v1.Order
+	14, // 5: order.v1.GetOrderResponse.order:type_name -> order.v1.Order
+	0,  // 6: order.v1.Order.status:type_name -> order.v1.OrderStatus
+	13, // 7: order.v1.Order.items:type_name -> order.v1.OrderItem
+	16, // 8: order.v1.Order.created_at:type_name -> google.protobuf.Timestamp
+	16, // 9: order.v1.Order.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 10: order.v1.Order.payment_method:type_name -> order.v1.PaymentMethod
+	2,  // 11: order.v1.Order.payment_status:type_name -> order.v1.PaymentStatus
+	16, // 12: order.v1.Order.paid_at:type_name -> google.protobuf.Timestamp
+	14, // 13: order.v1.ListOrdersResponse.orders:type_name -> order.v1.Order
+	4,  // 14: order.v1.OrderService.CreateOrder:input_type -> order.v1.CreateOrderRequest
+	6,  // 15: order.v1.OrderService.GetOrder:input_type -> order.v1.GetOrderRequest
+	7,  // 16: order.v1.OrderService.GetOrderForPayment:input_type -> order.v1.GetOrderForPaymentRequest
+	12, // 17: order.v1.OrderService.ListOrders:input_type -> order.v1.ListOrdersRequest
+	9,  // 18: order.v1.OrderService.MarkOrderPaid:input_type -> order.v1.MarkOrderPaidRequest
+	5,  // 19: order.v1.OrderService.CreateOrder:output_type -> order.v1.CreateOrderResponse
+	11, // 20: order.v1.OrderService.GetOrder:output_type -> order.v1.GetOrderResponse
+	8,  // 21: order.v1.OrderService.GetOrderForPayment:output_type -> order.v1.GetOrderForPaymentResponse
+	15, // 22: order.v1.OrderService.ListOrders:output_type -> order.v1.ListOrdersResponse
+	10, // 23: order.v1.OrderService.MarkOrderPaid:output_type -> order.v1.MarkOrderPaidResponse
+	19, // [19:24] is the sub-list for method output_type
+	14, // [14:19] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_order_v1_order_service_proto_init() }
@@ -766,8 +1184,8 @@ func file_order_v1_order_service_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_order_v1_order_service_proto_rawDesc), len(file_order_v1_order_service_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   9,
+			NumEnums:      3,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

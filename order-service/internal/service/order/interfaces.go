@@ -13,7 +13,9 @@ type ProductReader interface {
 }
 
 type Service interface {
-	CreateOrder(ctx context.Context, userID int64, items []CreateOrderItem) (*domain.Order, error)
+	CreateOrder(ctx context.Context, userID int64, items []CreateOrderItem, paymentMethod domain.PaymentMethod) (*domain.Order, error)
 	GetOrder(ctx context.Context, id uuid.UUID, userID int64) (*domain.Order, error)
+	GetOrderForPayment(ctx context.Context, id uuid.UUID) (*domain.Order, error)
 	ListOrders(ctx context.Context, userID int64, page, size int) (*OrderPageResponse, error)
+	MarkOrderPaid(ctx context.Context, id uuid.UUID, ref string) (*domain.Order, error)
 }

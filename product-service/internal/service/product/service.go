@@ -80,6 +80,9 @@ func (s *service) CreateProduct(ctx context.Context, req CreateProductRequest) (
 	if err != nil {
 		return nil, err
 	}
+	if req.VATPercent < 0 || req.VATPercent > 100 {
+		return nil, fmt.Errorf("%w: vat_percent must be 0..100", domain.ErrInvalidInput)
+	}
 
 	p := &domain.Product{
 		SKU:           sku,
@@ -89,6 +92,9 @@ func (s *service) CreateProduct(ctx context.Context, req CreateProductRequest) (
 		Currency:      currency,
 		StockQuantity: req.StockQuantity,
 		Active:        true,
+		IKPU:          strings.TrimSpace(req.IKPU),
+		PackageCode:   strings.TrimSpace(req.PackageCode),
+		VATPercent:    req.VATPercent,
 	}
 
 	if err := s.repo.Create(ctx, p); err != nil {
@@ -137,6 +143,18 @@ func (s *service) UpdateProduct(ctx context.Context, req UpdateProductRequest) (
 	}
 	if req.Active != nil {
 		p.Active = *req.Active
+	}
+	if req.IKPU != nil {
+		p.IKPU = strings.TrimSpace(*req.IKPU)
+	}
+	if req.PackageCode != nil {
+		p.PackageCode = strings.TrimSpace(*req.PackageCode)
+	}
+	if req.VATPercent != nil {
+		if *req.VATPercent < 0 || *req.VATPercent > 100 {
+			return nil, fmt.Errorf("%w: vat_percent must be 0..100", domain.ErrInvalidInput)
+		}
+		p.VATPercent = *req.VATPercent
 	}
 
 	if err := s.repo.Update(ctx, p); err != nil {

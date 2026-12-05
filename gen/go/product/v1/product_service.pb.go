@@ -86,6 +86,9 @@ type Product struct {
 	Active        bool                   `protobuf:"varint,8,opt,name=active,proto3" json:"active,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Ikpu          string                 `protobuf:"bytes,11,opt,name=ikpu,proto3" json:"ikpu,omitempty"`
+	PackageCode   string                 `protobuf:"bytes,12,opt,name=package_code,json=packageCode,proto3" json:"package_code,omitempty"`
+	VatPercent    int32                  `protobuf:"varint,13,opt,name=vat_percent,json=vatPercent,proto3" json:"vat_percent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -188,6 +191,27 @@ func (x *Product) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *Product) GetIkpu() string {
+	if x != nil {
+		return x.Ikpu
+	}
+	return ""
+}
+
+func (x *Product) GetPackageCode() string {
+	if x != nil {
+		return x.PackageCode
+	}
+	return ""
+}
+
+func (x *Product) GetVatPercent() int32 {
+	if x != nil {
+		return x.VatPercent
+	}
+	return 0
 }
 
 type ListProductsRequest struct {
@@ -414,6 +438,9 @@ type CreateProductRequest struct {
 	Price         int64                  `protobuf:"varint,4,opt,name=price,proto3" json:"price,omitempty"`
 	Currency      string                 `protobuf:"bytes,5,opt,name=currency,proto3" json:"currency,omitempty"`
 	StockQuantity int32                  `protobuf:"varint,6,opt,name=stock_quantity,json=stockQuantity,proto3" json:"stock_quantity,omitempty"`
+	Ikpu          *string                `protobuf:"bytes,7,opt,name=ikpu,proto3,oneof" json:"ikpu,omitempty"`
+	PackageCode   *string                `protobuf:"bytes,8,opt,name=package_code,json=packageCode,proto3,oneof" json:"package_code,omitempty"`
+	VatPercent    *int32                 `protobuf:"varint,9,opt,name=vat_percent,json=vatPercent,proto3,oneof" json:"vat_percent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -490,6 +517,27 @@ func (x *CreateProductRequest) GetStockQuantity() int32 {
 	return 0
 }
 
+func (x *CreateProductRequest) GetIkpu() string {
+	if x != nil && x.Ikpu != nil {
+		return *x.Ikpu
+	}
+	return ""
+}
+
+func (x *CreateProductRequest) GetPackageCode() string {
+	if x != nil && x.PackageCode != nil {
+		return *x.PackageCode
+	}
+	return ""
+}
+
+func (x *CreateProductRequest) GetVatPercent() int32 {
+	if x != nil && x.VatPercent != nil {
+		return *x.VatPercent
+	}
+	return 0
+}
+
 type CreateProductResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Product       *Product               `protobuf:"bytes,1,opt,name=product,proto3" json:"product,omitempty"`
@@ -543,6 +591,9 @@ type UpdateProductRequest struct {
 	Price         *int64                 `protobuf:"varint,5,opt,name=price,proto3,oneof" json:"price,omitempty"`
 	Currency      *string                `protobuf:"bytes,6,opt,name=currency,proto3,oneof" json:"currency,omitempty"`
 	Active        *bool                  `protobuf:"varint,7,opt,name=active,proto3,oneof" json:"active,omitempty"`
+	Ikpu          *string                `protobuf:"bytes,8,opt,name=ikpu,proto3,oneof" json:"ikpu,omitempty"`
+	PackageCode   *string                `protobuf:"bytes,9,opt,name=package_code,json=packageCode,proto3,oneof" json:"package_code,omitempty"`
+	VatPercent    *int32                 `protobuf:"varint,10,opt,name=vat_percent,json=vatPercent,proto3,oneof" json:"vat_percent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -624,6 +675,27 @@ func (x *UpdateProductRequest) GetActive() bool {
 		return *x.Active
 	}
 	return false
+}
+
+func (x *UpdateProductRequest) GetIkpu() string {
+	if x != nil && x.Ikpu != nil {
+		return *x.Ikpu
+	}
+	return ""
+}
+
+func (x *UpdateProductRequest) GetPackageCode() string {
+	if x != nil && x.PackageCode != nil {
+		return *x.PackageCode
+	}
+	return ""
+}
+
+func (x *UpdateProductRequest) GetVatPercent() int32 {
+	if x != nil && x.VatPercent != nil {
+		return *x.VatPercent
+	}
+	return 0
 }
 
 type UpdateProductResponse struct {
@@ -1179,7 +1251,7 @@ var File_product_v1_product_service_proto protoreflect.FileDescriptor
 const file_product_v1_product_service_proto_rawDesc = "" +
 	"\n" +
 	" product/v1/product_service.proto\x12\n" +
-	"product.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc8\x02\n" +
+	"product.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa0\x03\n" +
 	"\aProduct\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
@@ -1193,7 +1265,11 @@ const file_product_v1_product_service_proto_rawDesc = "" +
 	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"=\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x12\n" +
+	"\x04ikpu\x18\v \x01(\tR\x04ikpu\x12!\n" +
+	"\fpackage_code\x18\f \x01(\tR\vpackageCode\x12\x1f\n" +
+	"\vvat_percent\x18\r \x01(\x05R\n" +
+	"vatPercent\"=\n" +
 	"\x13ListProductsRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x12\n" +
 	"\x04size\x18\x02 \x01(\x05R\x04size\"\xb7\x01\n" +
@@ -1207,16 +1283,23 @@ const file_product_v1_product_service_proto_rawDesc = "" +
 	"\x11GetProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"C\n" +
 	"\x12GetProductResponse\x12-\n" +
-	"\aproduct\x18\x01 \x01(\v2\x13.product.v1.ProductR\aproduct\"\xb7\x01\n" +
+	"\aproduct\x18\x01 \x01(\v2\x13.product.v1.ProductR\aproduct\"\xc8\x02\n" +
 	"\x14CreateProductRequest\x12\x10\n" +
 	"\x03sku\x18\x01 \x01(\tR\x03sku\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x14\n" +
 	"\x05price\x18\x04 \x01(\x03R\x05price\x12\x1a\n" +
 	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x12%\n" +
-	"\x0estock_quantity\x18\x06 \x01(\x05R\rstockQuantity\"F\n" +
+	"\x0estock_quantity\x18\x06 \x01(\x05R\rstockQuantity\x12\x17\n" +
+	"\x04ikpu\x18\a \x01(\tH\x00R\x04ikpu\x88\x01\x01\x12&\n" +
+	"\fpackage_code\x18\b \x01(\tH\x01R\vpackageCode\x88\x01\x01\x12$\n" +
+	"\vvat_percent\x18\t \x01(\x05H\x02R\n" +
+	"vatPercent\x88\x01\x01B\a\n" +
+	"\x05_ikpuB\x0f\n" +
+	"\r_package_codeB\x0e\n" +
+	"\f_vat_percent\"F\n" +
 	"\x15CreateProductResponse\x12-\n" +
-	"\aproduct\x18\x01 \x01(\v2\x13.product.v1.ProductR\aproduct\"\x99\x02\n" +
+	"\aproduct\x18\x01 \x01(\v2\x13.product.v1.ProductR\aproduct\"\xaa\x03\n" +
 	"\x14UpdateProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x15\n" +
 	"\x03sku\x18\x02 \x01(\tH\x00R\x03sku\x88\x01\x01\x12\x17\n" +
@@ -1224,13 +1307,21 @@ const file_product_v1_product_service_proto_rawDesc = "" +
 	"\vdescription\x18\x04 \x01(\tH\x02R\vdescription\x88\x01\x01\x12\x19\n" +
 	"\x05price\x18\x05 \x01(\x03H\x03R\x05price\x88\x01\x01\x12\x1f\n" +
 	"\bcurrency\x18\x06 \x01(\tH\x04R\bcurrency\x88\x01\x01\x12\x1b\n" +
-	"\x06active\x18\a \x01(\bH\x05R\x06active\x88\x01\x01B\x06\n" +
+	"\x06active\x18\a \x01(\bH\x05R\x06active\x88\x01\x01\x12\x17\n" +
+	"\x04ikpu\x18\b \x01(\tH\x06R\x04ikpu\x88\x01\x01\x12&\n" +
+	"\fpackage_code\x18\t \x01(\tH\aR\vpackageCode\x88\x01\x01\x12$\n" +
+	"\vvat_percent\x18\n" +
+	" \x01(\x05H\bR\n" +
+	"vatPercent\x88\x01\x01B\x06\n" +
 	"\x04_skuB\a\n" +
 	"\x05_nameB\x0e\n" +
 	"\f_descriptionB\b\n" +
 	"\x06_priceB\v\n" +
 	"\t_currencyB\t\n" +
-	"\a_active\"F\n" +
+	"\a_activeB\a\n" +
+	"\x05_ikpuB\x0f\n" +
+	"\r_package_codeB\x0e\n" +
+	"\f_vat_percent\"F\n" +
 	"\x15UpdateProductResponse\x12-\n" +
 	"\aproduct\x18\x01 \x01(\v2\x13.product.v1.ProductR\aproduct\":\n" +
 	"\x12AdjustStockRequest\x12\x0e\n" +
@@ -1357,6 +1448,7 @@ func file_product_v1_product_service_proto_init() {
 	if File_product_v1_product_service_proto != nil {
 		return
 	}
+	file_product_v1_product_service_proto_msgTypes[5].OneofWrappers = []any{}
 	file_product_v1_product_service_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

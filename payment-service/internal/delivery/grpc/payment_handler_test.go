@@ -34,7 +34,7 @@ func (s *stubLedgerSvc) IsBalanced(context.Context) (bool, error) {
 }
 
 func TestPaymentGRPCServer(t *testing.T) {
-	h := NewPaymentGRPCServer(&stubPaymentSvc{}, &stubLedgerSvc{})
+	h := NewPaymentGRPCServer(&stubPaymentSvc{}, &stubLedgerSvc{}, nil)
 	ctx := context.Background()
 
 	_, err := h.GetPaymentByOrderID(ctx, &paymentv1.GetPaymentByOrderIDRequest{OrderId: "bad"})

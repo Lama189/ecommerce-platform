@@ -19,8 +19,8 @@ func NewPaymentRepository(db DB) *PaymentRepository {
 
 func (r *PaymentRepository) Create(ctx context.Context, p *domain.Payment) error {
 	const query = `
-		INSERT INTO payments (order_id, amount, currency, status, provider_reference, failure_reason)
-		VALUES ($1, $2, $3, $4, $5, $6)
+		INSERT INTO payments (order_id, amount, currency, status, provider, provider_reference, failure_reason)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)
 		RETURNING id, created_at, updated_at
 	`
 	err := r.db.QueryRow(ctx, query,
@@ -28,6 +28,7 @@ func (r *PaymentRepository) Create(ctx context.Context, p *domain.Payment) error
 		p.Amount,
 		p.Currency,
 		string(p.Status),
+		string(p.Provider),
 		p.ProviderReference,
 		p.FailureReason,
 	).Scan(&p.ID, &p.CreatedAt, &p.UpdatedAt)
@@ -39,18 +40,19 @@ func (r *PaymentRepository) Create(ctx context.Context, p *domain.Payment) error
 
 func (r *PaymentRepository) GetByOrderID(ctx context.Context, orderID uuid.UUID) (*domain.Payment, error) {
 	const query = `
-		SELECT id, order_id, amount, currency, status, provider_reference, failure_reason, created_at, updated_at
+		SELECT id, order_id, amount, currency, status, provider, provider_reference, failure_reason, created_at, updated_at
 		FROM payments
 		WHERE order_id = $1
 	`
 	var p domain.Payment
-	var statusStr string
+	var statusStr, providerStr string
 	err := r.db.QueryRow(ctx, query, orderID).Scan(
 		&p.ID,
 		&p.OrderID,
 		&p.Amount,
 		&p.Currency,
 		&statusStr,
+		&providerStr,
 		&p.ProviderReference,
 		&p.FailureReason,
 		&p.CreatedAt,
@@ -63,6 +65,7 @@ func (r *PaymentRepository) GetByOrderID(ctx context.Context, orderID uuid.UUID)
 		return nil, mapError(err)
 	}
 	p.Status = domain.PaymentStatus(statusStr)
+	p.Provider = domain.PaymentProvider(providerStr)
 	return &p, nil
 }
 
@@ -70,12 +73,14 @@ func (r *PaymentRepository) UpdateStatus(ctx context.Context, p *domain.Payment)
 	const query = `
 		UPDATE payments
 		SET status = $1,
-		    failure_reason = $2,
+		    provider = $2,
+		    provider_reference = $3,
+		    failure_reason = $4,
 		    updated_at = NOW()
-		WHERE id = $3
+		WHERE id = $5
 		RETURNING updated_at
 	`
-	err := r.db.QueryRow(ctx, query, string(p.Status), p.FailureReason, p.ID).Scan(&p.UpdatedAt)
+	err := r.db.QueryRow(ctx, query, string(p.Status), string(p.Provider), p.ProviderReference, p.FailureReason, p.ID).Scan(&p.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return domain.ErrPaymentNotFound

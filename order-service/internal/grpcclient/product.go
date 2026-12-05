@@ -12,11 +12,14 @@ import (
 )
 
 type ProductSnapshot struct {
-	ID       uuid.UUID
-	Name     string
-	Price    int64
-	Currency string
-	Active   bool
+	ID          uuid.UUID
+	Name        string
+	Price       int64
+	Currency    string
+	Active      bool
+	IKPU        string
+	PackageCode string
+	VATPercent  int32
 }
 
 type ReserveItem struct {
@@ -50,11 +53,14 @@ func (c *ProductClient) GetProduct(ctx context.Context, productID uuid.UUID) (*P
 	}
 
 	return &ProductSnapshot{
-		ID:       id,
-		Name:     p.GetName(),
-		Price:    p.GetPrice(),
-		Currency: p.GetCurrency(),
-		Active:   p.GetActive(),
+		ID:          id,
+		Name:        p.GetName(),
+		Price:       p.GetPrice(),
+		Currency:    p.GetCurrency(),
+		Active:      p.GetActive(),
+		IKPU:        p.GetIkpu(),
+		PackageCode: p.GetPackageCode(),
+		VATPercent:  p.GetVatPercent(),
 	}, nil
 }
 

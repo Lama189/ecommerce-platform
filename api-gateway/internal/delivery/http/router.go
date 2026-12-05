@@ -97,8 +97,15 @@ func NewRouter(
 		})
 
 		r.Route("/payments", func(r chi.Router) {
-			r.Use(AuthMiddleware(tokenValidator))
-			r.Get("/{orderId}", paymentHandler.GetByOrderID)
+			r.Post("/payme", paymentHandler.PaymeRPC)
+			r.Post("/click/prepare", paymentHandler.ClickPrepare)
+			r.Post("/click/complete", paymentHandler.ClickComplete)
+
+			r.Group(func(r chi.Router) {
+				r.Use(AuthMiddleware(tokenValidator))
+				r.Post("/checkout", paymentHandler.Checkout)
+				r.Get("/{orderId}", paymentHandler.GetByOrderID)
+			})
 		})
 
 		r.Route("/admin/ledger", func(r chi.Router) {

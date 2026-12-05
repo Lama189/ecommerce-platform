@@ -2,6 +2,7 @@ package uow
 
 import (
 	"context"
+	"time"
 
 	"github.com/Lama189/ecommerce-platform/order-service/internal/domain"
 	"github.com/google/uuid"
@@ -23,6 +24,8 @@ type OrderRepository interface {
 	GetByIDAndUserID(ctx context.Context, id uuid.UUID, userID int64) (*domain.Order, error)
 	ListByUserID(ctx context.Context, userID int64, limit, offset int) ([]*domain.Order, int64, error)
 	UpdateStatus(ctx context.Context, id uuid.UUID, status domain.OrderStatus, failureReason string) error
+	MarkPaid(ctx context.Context, id uuid.UUID, provider, ref string, paidAt time.Time) error
+	MarkRefunded(ctx context.Context, id uuid.UUID) error
 }
 
 type OutboxRepository interface {

@@ -19,7 +19,8 @@ func NewOrderHandler(uc order.UseCase) *OrderHandler {
 }
 
 type createOrderRequest struct {
-	Items []order.OrderItemInput `json:"items"`
+	Items         []order.OrderItemInput `json:"items"`
+	PaymentMethod string                 `json:"paymentMethod"`
 }
 
 func (h *OrderHandler) CreateOrder(w http.ResponseWriter, r *http.Request) {
@@ -35,7 +36,7 @@ func (h *OrderHandler) CreateOrder(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp, err := h.uc.CreateOrder(r.Context(), userID, req.Items)
+	resp, err := h.uc.CreateOrder(r.Context(), userID, req.Items, req.PaymentMethod)
 	if err != nil {
 		HandleGRPCError(w, err)
 		return

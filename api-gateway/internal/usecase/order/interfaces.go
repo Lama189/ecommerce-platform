@@ -13,7 +13,7 @@ type Client interface {
 }
 
 type UseCase interface {
-	CreateOrder(ctx context.Context, userID int64, items []OrderItemInput) (*OrderDTO, error)
+	CreateOrder(ctx context.Context, userID int64, items []OrderItemInput, paymentMethod string) (*OrderDTO, error)
 	GetOrder(ctx context.Context, id string, userID int64) (*OrderDTO, error)
 	ListOrders(ctx context.Context, userID int64, page, size int32) (*OrderPageDTO, error)
 }

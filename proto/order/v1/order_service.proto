@@ -9,7 +9,9 @@ import "google/protobuf/timestamp.proto";
 service OrderService {
   rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
   rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
+  rpc GetOrderForPayment(GetOrderForPaymentRequest) returns (GetOrderForPaymentResponse);
   rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse);
+  rpc MarkOrderPaid(MarkOrderPaidRequest) returns (MarkOrderPaidResponse);
 }
 
 enum OrderStatus {
@@ -21,6 +23,22 @@ enum OrderStatus {
   ORDER_STATUS_CANCELLED = 5;
 }
 
+enum PaymentMethod {
+  PAYMENT_METHOD_UNSPECIFIED = 0;
+  PAYMENT_METHOD_CASH = 1;
+  PAYMENT_METHOD_PAYME = 2;
+  PAYMENT_METHOD_CLICK = 3;
+  PAYMENT_METHOD_TRANSFER = 4;
+}
+
+enum PaymentStatus {
+  PAYMENT_STATUS_UNSPECIFIED = 0;
+  PAYMENT_STATUS_UNPAID = 1;
+  PAYMENT_STATUS_PENDING = 2;
+  PAYMENT_STATUS_PAID = 3;
+  PAYMENT_STATUS_REFUNDED = 4;
+}
+
 message OrderItemInput {
   string product_id = 1;
   int32 quantity = 2;
@@ -29,6 +47,7 @@ message OrderItemInput {
 message CreateOrderRequest {
   int64 user_id = 1;
   repeated OrderItemInput items = 2;
+  PaymentMethod payment_method = 3;
 }
 
 message CreateOrderResponse {
@@ -38,6 +57,23 @@ message CreateOrderResponse {
 message GetOrderRequest {
   string id = 1;
   int64 user_id = 2;
+}
+
+message GetOrderForPaymentRequest {
+  string id = 1;
+}
+
+message GetOrderForPaymentResponse {
+  Order order = 1;
+}
+
+message MarkOrderPaidRequest {
+  string id = 1;
+  string payment_ref = 2;
+}
+
+message MarkOrderPaidResponse {
+  Order order = 1;
 }
 
 message GetOrderResponse {
@@ -56,6 +92,9 @@ message OrderItem {
   string product_name = 3;
   int32 quantity = 4;
   int64 unit_price = 5;
+  string ikpu = 6;
+  string package_code = 7;
+  int32 vat_percent = 8;
 }
 
 message Order {
@@ -68,6 +107,11 @@ message Order {
   repeated OrderItem items = 7;
   google.protobuf.Timestamp created_at = 8;
   google.protobuf.Timestamp updated_at = 9;
+  PaymentMethod payment_method = 10;
+  PaymentStatus payment_status = 11;
+  string payment_provider = 12;
+  string payment_ref = 13;
+  google.protobuf.Timestamp paid_at = 14;
 }
 
 message ListOrdersResponse {

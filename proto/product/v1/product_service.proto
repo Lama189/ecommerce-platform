@@ -28,6 +28,9 @@ message Product {
   bool active = 8;
   google.protobuf.Timestamp created_at = 9;
   google.protobuf.Timestamp updated_at = 10;
+  string ikpu = 11;
+  string package_code = 12;
+  int32 vat_percent = 13;
 }
 
 message ListProductsRequest {
@@ -58,6 +61,9 @@ message CreateProductRequest {
   int64 price = 4;
   string currency = 5;
   int32 stock_quantity = 6;
+  optional string ikpu = 7;
+  optional string package_code = 8;
+  optional int32 vat_percent = 9;
 }
 
 message CreateProductResponse {
@@ -72,6 +78,9 @@ message UpdateProductRequest {
   optional int64 price = 5;
   optional string currency = 6;
   optional bool active = 7;
+  optional string ikpu = 8;
+  optional string package_code = 9;
+  optional int32 vat_percent = 10;
 }
 
 message UpdateProductResponse {

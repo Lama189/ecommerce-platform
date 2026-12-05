@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"time"
 
 	"github.com/Lama189/ecommerce-platform/order-service/internal/domain"
 	"github.com/Lama189/ecommerce-platform/order-service/internal/grpcclient"
@@ -53,6 +54,10 @@ func (o *orchestrator) Start(ctx context.Context, order *domain.Order) (*domain.
 			return err
 		}
 		order.Status = domain.OrderStatusStockReserved
+
+		if order.PaymentMethod.IsOnline() {
+			return nil
+		}
 
 		ev, err := domain.NewOutboxEvent(order.ID, domain.EventTypeCommandChargePayment, ChargeCommandPayload{
 			CommandID: uuid.New(),
@@ -104,7 +109,11 @@ func (o *orchestrator) HandlePaymentCharged(ctx context.Context, eventID uuid.UU
 		if err := u.Orders().UpdateStatus(ctx, loaded.ID, domain.OrderStatusPaid, ""); err != nil {
 			return err
 		}
+		if err := u.Orders().MarkPaid(ctx, loaded.ID, reply.Provider, reply.ProviderRef, time.Now().UTC()); err != nil {
+			return err
+		}
 		loaded.Status = domain.OrderStatusPaid
+		loaded.PaymentStatus = domain.PaymentStatusPaid
 		order = loaded
 		return nil
 	})
@@ -181,10 +190,31 @@ func (o *orchestrator) HandlePaymentRefunded(ctx context.Context, eventID uuid.U
 		return err
 	}
 
-	return o.uowManager.Do(ctx, func(u uow.UnitOfWork) error {
-		_, err := u.ProcessedEvents().MarkProcessed(ctx, processedEv)
-		return err
+	var orderToCancel *domain.Order
+	err = o.uowManager.Do(ctx, func(u uow.UnitOfWork) error {
+		inserted, err := u.ProcessedEvents().MarkProcessed(ctx, processedEv)
+		if err != nil || !inserted {
+			return err
+		}
+		loaded, err := u.Orders().GetByID(ctx, reply.OrderID)
+		if err != nil {
+			return err
+		}
+		if loaded.Status == domain.OrderStatusPaid || loaded.Status == domain.OrderStatusConfirmed {
+			if err := u.Orders().MarkRefunded(ctx, loaded.ID); err != nil {
+				return err
+			}
+			orderToCancel = loaded
+		}
+		return nil
 	})
+	if err != nil || orderToCancel == nil {
+		return err
+	}
+
+	_ = o.productClient.ReleaseReservation(ctx, orderToCancel.ID)
+	reason := truncateReason("payment refunded: " + reply.FailureReason)
+	return o.cancelOrder(ctx, orderToCancel, reason, false)
 }
 
 func (o *orchestrator) cancelOrder(ctx context.Context, order *domain.Order, reason string, refundPayment bool) error {

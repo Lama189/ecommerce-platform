@@ -3,6 +3,7 @@ package order
 import (
 	"context"
 	"log/slog"
+	"time"
 
 	"github.com/Lama189/ecommerce-platform/order-service/internal/domain"
 	"github.com/Lama189/ecommerce-platform/order-service/internal/grpcclient"
@@ -44,7 +45,7 @@ func NewService(
 	}
 }
 
-func (s *service) CreateOrder(ctx context.Context, userID int64, items []CreateOrderItem) (*domain.Order, error) {
+func (s *service) CreateOrder(ctx context.Context, userID int64, items []CreateOrderItem, paymentMethod domain.PaymentMethod) (*domain.Order, error) {
 	if len(items) == 0 {
 		return nil, domain.ErrEmptyOrderItems
 	}
@@ -52,6 +53,9 @@ func (s *service) CreateOrder(ctx context.Context, userID int64, items []CreateO
 		if it.Quantity <= 0 {
 			return nil, domain.ErrInvalidQuantity
 		}
+	}
+	if paymentMethod == "" {
+		paymentMethod = domain.PaymentMethodCash
 	}
 
 	snapshots := make([]*grpcclient.ProductSnapshot, len(items))
@@ -89,15 +93,20 @@ func (s *service) CreateOrder(ctx context.Context, userID int64, items []CreateO
 			ProductName: snap.Name,
 			Quantity:    qty,
 			UnitPrice:   snap.Price,
+			IKPU:        snap.IKPU,
+			PackageCode: snap.PackageCode,
+			VATPercent:  snap.VATPercent,
 		})
 	}
 
 	order := &domain.Order{
-		UserID:      userID,
-		Status:      domain.OrderStatusCreated,
-		TotalAmount: totalAmount,
-		Currency:    currency,
-		Items:       orderItems,
+		UserID:        userID,
+		Status:        domain.OrderStatusCreated,
+		TotalAmount:   totalAmount,
+		Currency:      currency,
+		PaymentMethod: paymentMethod,
+		PaymentStatus: domain.PaymentStatusUnpaid,
+		Items:         orderItems,
 	}
 
 	if err := s.uowManager.Do(ctx, func(u uow.UnitOfWork) error {
@@ -111,6 +120,40 @@ func (s *service) CreateOrder(ctx context.Context, userID int64, items []CreateO
 
 func (s *service) GetOrder(ctx context.Context, id uuid.UUID, userID int64) (*domain.Order, error) {
 	return s.repo.GetByIDAndUserID(ctx, id, userID)
+}
+
+func (s *service) GetOrderForPayment(ctx context.Context, id uuid.UUID) (*domain.Order, error) {
+	return s.repo.GetByID(ctx, id)
+}
+
+func (s *service) MarkOrderPaid(ctx context.Context, id uuid.UUID, ref string) (*domain.Order, error) {
+	var res *domain.Order
+	err := s.uowManager.Do(ctx, func(u uow.UnitOfWork) error {
+		o, err := u.Orders().GetByID(ctx, id)
+		if err != nil {
+			return err
+		}
+		if o.PaymentStatus == domain.PaymentStatusPaid {
+			res = o
+			return nil
+		}
+		now := time.Now().UTC()
+		if err := u.Orders().MarkPaid(ctx, o.ID, "", ref, now); err != nil {
+			return err
+		}
+		if o.Status == domain.OrderStatusStockReserved || o.Status == domain.OrderStatusCreated {
+			if err := u.Orders().UpdateStatus(ctx, o.ID, domain.OrderStatusPaid, ""); err != nil {
+				return err
+			}
+			o.Status = domain.OrderStatusPaid
+		}
+		o.PaymentStatus = domain.PaymentStatusPaid
+		o.PaymentRef = ref
+		o.PaidAt = &now
+		res = o
+		return nil
+	})
+	return res, err
 }
 
 func (s *service) ListOrders(ctx context.Context, userID int64, page, size int) (*OrderPageResponse, error) {

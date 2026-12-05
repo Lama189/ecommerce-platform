@@ -17,6 +17,39 @@ type Config struct {
 	Postgres PostgresConfig
 	RabbitMQ RabbitMQConfig
 	Relay    RelayConfig
+	Order    OrderServiceConfig
+	Payme    PaymeConfig
+	Click    ClickConfig
+	Fiscal   FiscalConfig
+}
+
+type OrderServiceConfig struct {
+	Addr string `env:"ORDER_GRPC_ADDR" env-default:"order-service:50053"`
+}
+
+type PaymeConfig struct {
+	MerchantID   string `env:"PAYME_MERCHANT_ID" env-default:""`
+	Key          string `env:"PAYME_KEY" env-default:""`
+	CheckoutURL  string `env:"PAYME_CHECKOUT_URL" env-default:"https://checkout.paycom.uz"`
+	AccountField string `env:"PAYME_ACCOUNT_FIELD" env-default:"order_id"`
+	ReturnURL    string `env:"PAYME_RETURN_URL" env-default:""`
+}
+
+type ClickConfig struct {
+	ServiceID      string `env:"CLICK_SERVICE_ID" env-default:""`
+	MerchantID     string `env:"CLICK_MERCHANT_ID" env-default:""`
+	MerchantUserID string `env:"CLICK_MERCHANT_USER_ID" env-default:""`
+	SecretKey      string `env:"CLICK_SECRET_KEY" env-default:""`
+	PayURL         string `env:"CLICK_PAY_URL" env-default:"https://my.click.uz/services/pay"`
+	APIURL         string `env:"CLICK_API_URL" env-default:"https://api.click.uz/v2/merchant"`
+	ReturnURL      string `env:"CLICK_RETURN_URL" env-default:""`
+}
+
+type FiscalConfig struct {
+	DefaultIKPU string `env:"FISCAL_DEFAULT_IKPU" env-default:""`
+	PackageCode string `env:"FISCAL_PACKAGE_CODE" env-default:""`
+	VATPercent  int    `env:"FISCAL_VAT_PERCENT" env-default:"0"`
+	TIN         string `env:"FISCAL_TIN" env-default:""`
 }
 
 type GRPCConfig struct {

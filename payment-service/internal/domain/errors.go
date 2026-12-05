@@ -20,4 +20,6 @@ var (
 	ErrInvalidCurrency      = fmt.Errorf("%w: currency must be a 3-letter ISO code", ErrInvalidInput)
 	ErrInvalidLedgerAccount = fmt.Errorf("%w: invalid ledger account", ErrInvalidInput)
 	ErrPaymentCannotRefund  = fmt.Errorf("%w: only completed payment can be refunded", ErrPrecondition)
+	ErrOrderNotPayable      = fmt.Errorf("%w: order cannot be paid", ErrPrecondition)
+	ErrProviderNotConfig    = fmt.Errorf("%w: payment provider is not configured", ErrPrecondition)
 )

@@ -10,9 +10,18 @@ import (
 type PaymentStatus string
 
 const (
+	PaymentStatusPending   PaymentStatus = "PENDING"
 	PaymentStatusCompleted PaymentStatus = "COMPLETED"
 	PaymentStatusFailed    PaymentStatus = "FAILED"
 	PaymentStatusRefunded  PaymentStatus = "REFUNDED"
+	PaymentStatusCancelled PaymentStatus = "CANCELLED"
+)
+
+type PaymentProvider string
+
+const (
+	PaymentProviderPayme PaymentProvider = "PAYME"
+	PaymentProviderClick PaymentProvider = "CLICK"
 )
 
 type Payment struct {
@@ -21,6 +30,7 @@ type Payment struct {
 	Amount            int64
 	Currency          string
 	Status            PaymentStatus
+	Provider          PaymentProvider
 	ProviderReference string
 	FailureReason     string
 	CreatedAt         time.Time

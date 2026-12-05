@@ -20,8 +20,8 @@ func NewProductRepository(db DB) *ProductRepository {
 
 func (r *ProductRepository) Create(ctx context.Context, p *domain.Product) error {
 	const query = `
-		INSERT INTO products (sku, name, description, price, currency, stock_quantity, active)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)
+		INSERT INTO products (sku, name, description, price, currency, stock_quantity, active, ikpu, package_code, vat_percent)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 		RETURNING id, created_at, updated_at
 	`
 	err := r.db.QueryRow(ctx, query,
@@ -32,6 +32,9 @@ func (r *ProductRepository) Create(ctx context.Context, p *domain.Product) error
 		p.Currency,
 		p.StockQuantity,
 		p.Active,
+		p.IKPU,
+		p.PackageCode,
+		p.VATPercent,
 	).Scan(&p.ID, &p.CreatedAt, &p.UpdatedAt)
 	if err != nil {
 		mapped := mapError(err)
@@ -45,7 +48,7 @@ func (r *ProductRepository) Create(ctx context.Context, p *domain.Product) error
 
 func (r *ProductRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Product, error) {
 	const query = `
-		SELECT id, sku, name, description, price, currency, stock_quantity, active, created_at, updated_at
+		SELECT id, sku, name, description, price, currency, stock_quantity, active, ikpu, package_code, vat_percent, created_at, updated_at
 		FROM products
 		WHERE id = $1
 	`
@@ -67,7 +70,7 @@ func (r *ProductRepository) List(ctx context.Context, limit, offset int) ([]*dom
 	}
 
 	const listQuery = `
-		SELECT id, sku, name, description, price, currency, stock_quantity, active, created_at, updated_at
+		SELECT id, sku, name, description, price, currency, stock_quantity, active, ikpu, package_code, vat_percent, created_at, updated_at
 		FROM products
 		ORDER BY created_at DESC, id ASC
 		LIMIT $1 OFFSET $2
@@ -102,8 +105,11 @@ func (r *ProductRepository) Update(ctx context.Context, p *domain.Product) error
 		    price = $4,
 		    currency = $5,
 		    active = $6,
+		    ikpu = $7,
+		    package_code = $8,
+		    vat_percent = $9,
 		    updated_at = NOW()
-		WHERE id = $7
+		WHERE id = $10
 		RETURNING updated_at
 	`
 	err := r.db.QueryRow(ctx, query,
@@ -113,6 +119,9 @@ func (r *ProductRepository) Update(ctx context.Context, p *domain.Product) error
 		p.Price,
 		p.Currency,
 		p.Active,
+		p.IKPU,
+		p.PackageCode,
+		p.VATPercent,
 		p.ID,
 	).Scan(&p.UpdatedAt)
 	if err != nil {
@@ -134,7 +143,7 @@ func (r *ProductRepository) AdjustStock(ctx context.Context, id uuid.UUID, delta
 		SET stock_quantity = stock_quantity + $1,
 		    updated_at = NOW()
 		WHERE id = $2 AND stock_quantity + $1 >= 0
-		RETURNING id, sku, name, description, price, currency, stock_quantity, active, created_at, updated_at
+		RETURNING id, sku, name, description, price, currency, stock_quantity, active, ikpu, package_code, vat_percent, created_at, updated_at
 	`
 	p, err := scanProduct(r.db.QueryRow(ctx, query, delta, id))
 	if err != nil {
@@ -207,6 +216,9 @@ func scanProduct(row rowScanner) (*domain.Product, error) {
 		&p.Currency,
 		&p.StockQuantity,
 		&p.Active,
+		&p.IKPU,
+		&p.PackageCode,
+		&p.VATPercent,
 		&p.CreatedAt,
 		&p.UpdatedAt,
 	); err != nil {

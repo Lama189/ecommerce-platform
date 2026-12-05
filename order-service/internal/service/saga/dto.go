@@ -21,6 +21,8 @@ type PaymentReply struct {
 	OrderID       uuid.UUID `json:"order_id"`
 	PaymentID     uuid.UUID `json:"payment_id,omitempty"`
 	Status        string    `json:"status"`
+	Provider      string    `json:"provider,omitempty"`
+	ProviderRef   string    `json:"provider_ref,omitempty"`
 	FailureReason string    `json:"failure_reason,omitempty"`
 }
 

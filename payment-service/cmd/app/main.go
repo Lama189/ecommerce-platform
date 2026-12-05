@@ -11,14 +11,18 @@ import (
 	"syscall"
 	"time"
 
+	orderv1 "github.com/Lama189/ecommerce-platform/gen/go/order/v1"
 	paymentv1 "github.com/Lama189/ecommerce-platform/gen/go/payment/v1"
 	"github.com/Lama189/ecommerce-platform/payment-service/internal/config"
 	deliveryAmqp "github.com/Lama189/ecommerce-platform/payment-service/internal/delivery/amqp"
 	deliveryGrpc "github.com/Lama189/ecommerce-platform/payment-service/internal/delivery/grpc"
+	"github.com/Lama189/ecommerce-platform/payment-service/internal/grpcclient"
+	"github.com/Lama189/ecommerce-platform/payment-service/internal/infrastructure/fiscal"
 	"github.com/Lama189/ecommerce-platform/payment-service/internal/infrastructure/gateway"
 	"github.com/Lama189/ecommerce-platform/payment-service/internal/repository/postgres"
 	"github.com/Lama189/ecommerce-platform/payment-service/internal/service/ledger"
 	"github.com/Lama189/ecommerce-platform/payment-service/internal/service/payment"
+	"github.com/Lama189/ecommerce-platform/payment-service/internal/service/provider"
 	"github.com/Lama189/ecommerce-platform/payment-service/internal/worker"
 	pkglogger "github.com/Lama189/ecommerce-platform/pkg/logger"
 	"github.com/Lama189/ecommerce-platform/pkg/tracing"
@@ -26,6 +30,7 @@ import (
 	amqp "github.com/rabbitmq/amqp091-go"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 func main() {
@@ -76,6 +81,28 @@ func main() {
 	paymentService := payment.NewService(uowManager, paymentRepo, mockGateway, logger.With("component", "payment_service"))
 	ledgerService := ledger.NewService(ledgerRepo)
 
+	orderConn, err := grpc.NewClient(
+		cfg.Order.Addr,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
+	)
+	if err != nil {
+		logger.Error("failed to init order-service gRPC client", slog.Any("error", err))
+		os.Exit(1)
+	}
+	defer orderConn.Close()
+	orderReader := grpcclient.NewOrderClient(orderv1.NewOrderServiceClient(orderConn))
+	clickFiscal := fiscal.NewClickFiscalClient(cfg.Click, cfg.Fiscal, uowManager, logger.With("component", "click_fiscal"))
+	providerService := provider.NewService(
+		uowManager,
+		orderReader,
+		cfg.Payme,
+		cfg.Click,
+		cfg.Fiscal,
+		clickFiscal,
+		logger.With("component", "provider_service"),
+	)
+
 	orderConsumer := deliveryAmqp.NewOrderCommandConsumer(amqpConn, paymentService, logger.With("component", "order_consumer"))
 	if err := orderConsumer.Start(ctx); err != nil {
 		logger.Error("failed to start order command consumer", slog.Any("error", err))
@@ -92,7 +119,7 @@ func main() {
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 		grpc.UnaryInterceptor(deliveryGrpc.UnaryServerInterceptor(logger.With("component", "grpc"))),
 	)
-	paymentHandler := deliveryGrpc.NewPaymentGRPCServer(paymentService, ledgerService)
+	paymentHandler := deliveryGrpc.NewPaymentGRPCServer(paymentService, ledgerService, providerService)
 	paymentv1.RegisterPaymentServiceServer(grpcServer, paymentHandler)
 
 	lis, err := net.Listen("tcp", cfg.GRPC.Port)

@@ -12,6 +12,9 @@ type CreateProductRequest struct {
 	Price         int64
 	Currency      string
 	StockQuantity int32
+	IKPU          string
+	PackageCode   string
+	VATPercent    int32
 }
 
 type UpdateProductRequest struct {
@@ -22,6 +25,9 @@ type UpdateProductRequest struct {
 	Price       *int64
 	Currency    *string
 	Active      *bool
+	IKPU        *string
+	PackageCode *string
+	VATPercent  *int32
 }
 
 type ProductPageResponse struct {

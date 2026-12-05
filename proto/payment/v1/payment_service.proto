@@ -10,6 +10,10 @@ service PaymentService {
   rpc GetPaymentByOrderID(GetPaymentByOrderIDRequest) returns (GetPaymentByOrderIDResponse);
   rpc GetLedgerBalance(GetLedgerBalanceRequest) returns (GetLedgerBalanceResponse);
   rpc CheckLedgerIntegrity(CheckLedgerIntegrityRequest) returns (CheckLedgerIntegrityResponse);
+  rpc CreateCheckoutLink(CreateCheckoutLinkRequest) returns (CreateCheckoutLinkResponse);
+  rpc HandlePaymeRPC(HandlePaymeRPCRequest) returns (HandlePaymeRPCResponse);
+  rpc HandleClickPrepare(HandleClickPrepareRequest) returns (HandleClickPrepareResponse);
+  rpc HandleClickComplete(HandleClickCompleteRequest) returns (HandleClickCompleteResponse);
 }
 
 enum PaymentStatus {
@@ -17,6 +21,14 @@ enum PaymentStatus {
   PAYMENT_STATUS_COMPLETED = 1;
   PAYMENT_STATUS_FAILED = 2;
   PAYMENT_STATUS_REFUNDED = 3;
+  PAYMENT_STATUS_PENDING = 4;
+  PAYMENT_STATUS_CANCELLED = 5;
+}
+
+enum PaymentProvider {
+  PAYMENT_PROVIDER_UNSPECIFIED = 0;
+  PAYMENT_PROVIDER_PAYME = 1;
+  PAYMENT_PROVIDER_CLICK = 2;
 }
 
 enum LedgerAccount {
@@ -35,6 +47,7 @@ message Payment {
   string failure_reason = 7;
   google.protobuf.Timestamp created_at = 8;
   google.protobuf.Timestamp updated_at = 9;
+  PaymentProvider provider = 10;
 }
 
 message GetPaymentByOrderIDRequest {
@@ -58,4 +71,72 @@ message CheckLedgerIntegrityRequest {}
 
 message CheckLedgerIntegrityResponse {
   bool balanced = 1;
+}
+
+message CreateCheckoutLinkRequest {
+  string order_id = 1;
+  int64 user_id = 2;
+  PaymentProvider provider = 3;
+  string locale = 4;
+}
+
+message CreateCheckoutLinkResponse {
+  string order_id = 1;
+  PaymentProvider provider = 2;
+  string checkout_url = 3;
+}
+
+message HandlePaymeRPCRequest {
+  string authorization = 1;
+  bytes raw_body = 2;
+}
+
+message HandlePaymeRPCResponse {
+  bytes raw_body = 1;
+}
+
+message HandleClickPrepareRequest {
+  string click_trans_id = 1;
+  string service_id = 2;
+  string click_paydoc_id = 3;
+  string merchant_trans_id = 4;
+  string merchant_prepare_id = 5;
+  string amount = 6;
+  string action = 7;
+  string error = 8;
+  string error_note = 9;
+  string sign_time = 10;
+  string sign_string = 11;
+}
+
+message HandleClickPrepareResponse {
+  optional int64 click_trans_id = 1;
+  string merchant_trans_id = 2;
+  string merchant_prepare_id = 3;
+  string merchant_confirm_id = 4;
+  int32 error = 5;
+  string error_note = 6;
+}
+
+message HandleClickCompleteRequest {
+  string click_trans_id = 1;
+  string service_id = 2;
+  string click_paydoc_id = 3;
+  string merchant_trans_id = 4;
+  string merchant_prepare_id = 5;
+  string amount = 6;
+  string action = 7;
+  string error = 8;
+  string error_note = 9;
+  string sign_time = 10;
+  string sign_string = 11;
+}
+
+message HandleClickCompleteResponse {
+  optional int64 click_trans_id = 1;
+  string merchant_trans_id = 2;
+  string merchant_prepare_id = 3;
+  string merchant_confirm_id = 4;
+  int32 error = 5;
+  string error_note = 6;
 }
